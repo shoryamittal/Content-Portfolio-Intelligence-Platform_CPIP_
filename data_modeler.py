@@ -336,6 +336,7 @@ class DataModeler:
 
         # 2. Dimension: dim_movies
         dim_movies = pd.DataFrame({
+            "genre": df["genre"],
             "content_id": df["content_id"],
             "title": df["title"],
             "content_type": df.get("content_type", "Movie"),

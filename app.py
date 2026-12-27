@@ -68,7 +68,7 @@ def get_modeled_data(domain: str):
         analytics_results = engine.analyze_movie_performance(fact_table, dims["dim_movies"], dims["dim_genres"])
 
     # Auto-generate executive markdown summary report
-    report_md = engine.generate_executive_report(domain, dqi_profile, analytics_results, "executive_analytical_summary.md")
+    report_md = engine.generate_executive_report(domain, dqi_profile, analytics_results, output_path=None)
 
     return {
         "model_data": model_data,
@@ -92,7 +92,7 @@ domain_selection = st.sidebar.radio(
         "EcoMetrics (Industrial Sustainability Operations)",
         "CPIP: Content Portfolio Intelligence Platform (Media Analytics)"
     ],
-    index=0,
+    index=1,
     help="Switches the underlying analytics schema and domain modeling logic in real-time."
 )
 
@@ -145,8 +145,12 @@ if is_eco:
         filtered_fact = filtered_fact[filtered_fact["shift_id"] == selected_shift]
 else:
     available_genres = ["All Genres"] + sorted(list(dims["dim_genres"]["genre_name"].unique()))
-    selected_genre = st.sidebar.selectbox("Filter Genre Category:", available_genres)
-    filtered_fact = fact_df.copy()
+    selected_genre = st.sidebar.selectbox("Filter title charts and scorecard by genre", available_genres)
+    st.sidebar.caption("Portfolio totals, genre rankings and annual trends cover all titles.")
+    metadata = dims["dim_movies"][["content_id", "genre", "content_type", "release_year"]]
+    filtered_fact = fact_df.merge(metadata, on="content_id", how="left", validate="one_to_one")
+    if selected_genre != "All Genres":
+        filtered_fact = filtered_fact[filtered_fact["genre"] == selected_genre]
 
 # =============================================================================
 # TOP EXECUTIVE HEADER (Keyed Container: hero_header)
@@ -329,7 +333,7 @@ with tab_viz:
         v_col1, v_col2 = st.columns([7, 5])
 
         with v_col1:
-            with st.container(key="panel_card"):
+            with st.container(key="panel_card_telemetry"):
                 st.markdown("##### ⏱️ High-Frequency Telemetry: Water Volume vs. Power Demand")
                 plot_df = filtered_fact.copy().sort_values("timestamp")
                 if len(plot_df) > 1200:
@@ -366,7 +370,7 @@ with tab_viz:
                 st.plotly_chart(fig_trend, use_container_width=True)
 
         with v_col2:
-            with st.container(key="panel_card"):
+            with st.container(key="panel_card_facility"):
                 st.markdown("##### 🏭 Facility Water-Energy Ratio vs. Target KPI")
                 fac_df = pd.DataFrame(analytics["facility_kpis"])
                 fig_bar = go.Figure()
@@ -396,7 +400,7 @@ with tab_viz:
         s_col1, s_col2 = st.columns([7, 5])
 
         with s_col1:
-            with st.container(key="panel_card"):
+            with st.container(key="panel_card_sensors"):
                 st.markdown("##### 🚨 Sensor Excursions: Operating Temperature vs. Chemical Concentration")
                 scatter_sample = filtered_fact.sample(min(1500, len(filtered_fact)), random_state=42)
                 
@@ -434,7 +438,7 @@ with tab_viz:
                 st.plotly_chart(fig_scatter, use_container_width=True)
 
         with s_col2:
-            with st.container(key="panel_card"):
+            with st.container(key="panel_card_effluent"):
                 st.markdown("##### 💧 Outflow Effluent Quality by Shift")
                 shift_names = {1: "Morning (06:00-14:00)", 2: "Afternoon (14:00-22:00)", 3: "Night (22:00-06:00)"}
                 plot_sample["shift_label"] = plot_sample["shift_id"].map(shift_names)
@@ -461,10 +465,10 @@ with tab_viz:
         c_col1, c_col2 = st.columns([7, 5])
 
         with c_col1:
-            with st.container(key="panel_card"):
+            with st.container(key="panel_card_economics"):
                 st.markdown("##### 💰 Content Economics: Production Budget vs. Streaming Revenue")
                 fig_scatter = px.scatter(
-                    fact_df,
+                    filtered_fact,
                     x="production_budget",
                     y="total_revenue",
                     size="total_watch_hours",
@@ -482,7 +486,7 @@ with tab_viz:
                 st.plotly_chart(fig_scatter, use_container_width=True)
 
         with c_col2:
-            with st.container(key="panel_card"):
+            with st.container(key="panel_card_genre"):
                 st.markdown("##### 🎭 Genre Capital Yield & ROI Ranking")
                 genre_df = pd.DataFrame(analytics["genre_performance"])
                 fig_genre = px.bar(
@@ -505,9 +509,9 @@ with tab_viz:
         r_col1, r_col2 = st.columns([6, 6])
 
         with r_col1:
-            with st.container(key="panel_card"):
+            with st.container(key="panel_card_ratings"):
                 st.markdown("##### 🌟 Raw IMDb Rating vs. Bayesian Weighted Score (Top 8)")
-                top_ten = fact_df.copy()
+                top_ten = filtered_fact.copy()
                 C = top_ten["imdb_rating"].mean()
                 m = top_ten["votes"].quantile(0.60)
                 top_ten["weighted_score"] = ((top_ten["votes"] / (top_ten["votes"] + m)) * top_ten["imdb_rating"]) + ((m / (top_ten["votes"] + m)) * C)
@@ -526,7 +530,7 @@ with tab_viz:
                 st.plotly_chart(fig_rate, use_container_width=True)
 
         with r_col2:
-            with st.container(key="panel_card"):
+            with st.container(key="panel_card_revenue"):
                 st.markdown("##### 🚀 Year-over-Year Revenue Trajectory ($ USD)")
                 yoy_df = pd.DataFrame(analytics["yoy_revenue_velocity"])
                 fig_yoy = px.line(
@@ -546,14 +550,14 @@ with tab_viz:
 # POWER BI EXECUTIVE ANALYTICS STUDIO & DAX MODELING HUB
 # =============================================================================
 with tab_powerbi:
-    with st.container(key="panel_card"):
+    with st.container(key="panel_card_powerbi"):
         st.markdown("#### 📊 Power BI Executive Analytics & Semantic DAX Hub")
         st.caption("Power BI signature visuals including Target Bullet Gauges, Value Reconciliation Waterfall, Hierarchical Decomposition Tree, and Production DAX Measures.")
 
     # -------------------------------------------------------------
     # 1. EXECUTIVE KPI BULLET GAUGES (Power BI Dial Visuals)
     # -------------------------------------------------------------
-    with st.container(key="panel_card"):
+    with st.container(key="panel_card_targets"):
         st.markdown("##### 🎯 Executive Target Gauges & Performance Thresholds")
         g_col1, g_col2, g_col3 = st.columns(3)
 
@@ -640,7 +644,7 @@ with tab_powerbi:
     w_col, t_col = st.columns([6, 6])
 
     with w_col:
-        with st.container(key="panel_card"):
+        with st.container(key="panel_card_waterfall"):
             if is_eco:
                 st.markdown("##### 💧 Volumetric Waterfall: Intake ➔ Discharged Effluent")
                 water_cats = ["Raw Intake", "Evap Cooling", "Blowdown Loss", "Closed Recovery", "Net Effluent"]
@@ -682,7 +686,7 @@ with tab_powerbi:
                 st.plotly_chart(waterfall_fig, use_container_width=True)
 
     with t_col:
-        with st.container(key="panel_card"):
+        with st.container(key="panel_card_decomposition"):
             if is_eco:
                 st.markdown("##### 🌳 Decomposition Tree: Water Volume by Sector & Shift")
                 tree_df = filtered_fact.copy()
@@ -711,7 +715,7 @@ with tab_powerbi:
             else:
                 st.markdown("##### 🌳 Decomposition Tree: Revenue by Genre & Decision")
                 treemap_fig = px.treemap(
-                    fact_df,
+                    filtered_fact,
                     path=["genre", "content_type", "decision", "title"],
                     values="total_revenue",
                     color="content_roi",
@@ -728,12 +732,12 @@ with tab_powerbi:
     # -------------------------------------------------------------
     # 3. INTERACTIVE POWER BI MATRIX & SLICER VIEW
     # -------------------------------------------------------------
-    with st.container(key="panel_card"):
+    with st.container(key="panel_card_matrix"):
         if is_eco:
             st.markdown("##### 📑 Power BI Matrix: Facility Benchmarking & KPI Variance Grid")
             fac_summary_df = pd.DataFrame(analytics["facility_kpis"])
             display_fac = fac_summary_df[[
-                "facility_name", "industry_type", "wer_ratio", "target_kpi", "kpi_variance_pct", "anomaly_count", "quality_score"
+                "facility_name", "industry_type", "wer_ratio", "target_kpi", "kpi_variance_pct", "anomaly_count", "avg_quality"
             ]].copy()
             display_fac.columns = [
                 "Facility Name", "Industry Sector", "Observed WER (L/kWh)", "Target KPI", "Variance (%)", "Anomalies Flagged", "Effluent Quality"
@@ -742,17 +746,17 @@ with tab_powerbi:
         else:
             st.markdown("##### 📑 Power BI Matrix: Content ROI & Decision Scorecard")
             cols = ["title", "genre", "content_type", "release_year", "total_revenue", "production_budget", "content_roi", "decision"]
-            matrix_df = fact_df[cols].copy()
+            matrix_df = filtered_fact[cols].copy()
             matrix_df["total_revenue"] = matrix_df["total_revenue"].apply(lambda x: f"${x:,.0f}")
             matrix_df["production_budget"] = matrix_df["production_budget"].apply(lambda x: f"${x:,.0f}")
-            matrix_df["content_roi"] = matrix_df["content_roi"].apply(lambda x: f"+{x*100:.1f}%")
+            matrix_df["content_roi"] = matrix_df["content_roi"].apply(lambda x: f"{x*100:+.1f}%")
             matrix_df.columns = ["Title", "Genre", "Format", "Year", "Gross Revenue", "Budget", "Content ROI", "Decision Candidate"]
             st.dataframe(matrix_df.head(25), use_container_width=True, height=260)
 
     # -------------------------------------------------------------
     # 4. POWER BI DAX MEASURES & SEMANTIC MODEL STUDIO
     # -------------------------------------------------------------
-    with st.container(key="panel_card"):
+    with st.container(key="panel_card_dax"):
         st.markdown("##### 📐 Power BI DAX Studio & Semantic Data Model")
         dax_file_path = "powerbi/EcoMetrics_Industrial_Measures.dax" if is_eco else "powerbi/CPIP_Entertainment_Measures.dax"
         dax_code = ""
@@ -773,7 +777,7 @@ with tab_powerbi:
                 "• Kimball dimensional topology\n"
                 "• Pre-calculated business DAX measures"
             )
-            with st.container(key="btn_primary"):
+            with st.container(key="btn_primary_dax"):
                 st.download_button(
                     label="📥 Download DAX Library (.dax)",
                     data=dax_code,
@@ -811,7 +815,7 @@ with tab_integrity:
         with dq_col4:
             st.metric("Schema Integrity Status", dqi['schema_drift_status'], "Zero Divergence")
 
-    with st.container(key="panel_card"):
+    with st.container(key="panel_card_audit"):
         st.markdown("##### 📝 Transformation Audit Trail & Cleansing Checkpoints")
         audit_df = pd.DataFrame(audit_trail)
         st.dataframe(audit_df, use_container_width=True, height=220)
@@ -831,13 +835,13 @@ with tab_integrity:
 # AUTOMATED REPORT VIEWER & EXPORT (COMPONENT 4)
 # =============================================================================
 with tab_report:
-    with st.container(key="panel_card"):
+    with st.container(key="panel_card_report"):
         r_head_col, r_btn_col = st.columns([9, 3])
         with r_head_col:
             st.markdown("#### 📄 Auto-Generated Executive Analytical Summary")
             st.caption("Produced automatically by the ExecutiveAnalyticsEngine following data hygiene and dimensional modeling.")
         with r_btn_col:
-            with st.container(key="btn_primary"):
+            with st.container(key="btn_primary_report"):
                 st.download_button(
                     label="📥 Download Report (.md)",
                     data=report_content,

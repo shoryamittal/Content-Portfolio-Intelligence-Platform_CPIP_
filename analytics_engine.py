@@ -357,7 +357,7 @@ class ExecutiveAnalyticsEngine:
         domain: str,
         dqi_profile: Dict[str, Any],
         analytics_results: Dict[str, Any],
-        output_path: str = "executive_analytical_summary.md"
+        output_path: str | None = "executive_analytical_summary.md"
     ) -> str:
         """
         Synthesizes DQI health metrics and business analytics into an enterprise
@@ -451,7 +451,10 @@ class ExecutiveAnalyticsEngine:
 
         full_content = "\n".join(md_lines)
         
-        # Write to file
+        # Browser sessions render the report in memory.
+        if output_path is None:
+            return full_content
+
         target = Path(output_path).resolve()
         with open(target, "w", encoding="utf-8") as f:
             f.write(full_content)

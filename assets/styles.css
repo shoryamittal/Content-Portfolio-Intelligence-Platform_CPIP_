@@ -30,7 +30,7 @@ code, pre, [data-testid="stCode"] {
 }
 
 /* 2. Glassmorphic Section Panels */
-.st-key-panel_card > div {
+[class*="st-key-panel_card_"] > div {
   background: rgba(14, 19, 34, 0.75) !important;
   border: 1px solid rgba(255, 255, 255, 0.07) !important;
   border-radius: 14px !important;
@@ -142,7 +142,7 @@ div[class*="st-key-metric_blue"] > div:hover,
    ============================================================================== */
 
 /* Primary Glow Button */
-.st-key-btn_primary button {
+[class*="st-key-btn_primary_"] button {
   background: linear-gradient(135deg, #00d2ff 0%, #0284c7 100%) !important;
   color: #04101e !important;
   font-weight: 700 !important;
@@ -151,7 +151,7 @@ div[class*="st-key-metric_blue"] > div:hover,
   box-shadow: 0 4px 15px rgba(0, 210, 255, 0.25) !important;
   transition: all 0.2s ease !important;
 }
-.st-key-btn_primary button:hover {
+[class*="st-key-btn_primary_"] button:hover {
   box-shadow: 0 6px 22px rgba(0, 210, 255, 0.45) !important;
   transform: translateY(-1px) !important;
 }
