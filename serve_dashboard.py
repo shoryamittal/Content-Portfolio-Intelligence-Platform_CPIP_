@@ -28,7 +28,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 "status": "UP",
                 "service": "CinePulse Decision Intelligence Platform",
                 "healthy": True,
-                "version": "2.4.0"
+                "version": "2.5.0"
             }).encode('utf-8')
             self.wfile.write(payload)
             return

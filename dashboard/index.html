@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CPIP · CinePulse Next-Gen Streaming Decision Intelligence</title>
+  <title>CinePulse · Portfolio analytics</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
   <script>
     // Immediate executive theme initialization (prevents flash) - Default: Obsidian Dark
     try {
-      var savedTheme = localStorage.getItem('cinepulse_theme_v3') || localStorage.getItem('cinepulse_theme') || 'dark';
+      var savedTheme = localStorage.getItem('cinepulse_theme_v3') || localStorage.getItem('cinepulse_theme') || 'light';
       if (savedTheme === 'light') {
         document.documentElement.classList.add('light-theme');
         document.documentElement.classList.remove('dark-theme');
@@ -21,11 +21,12 @@
       }
     } catch(e) {}
   </script>
+  <link rel="stylesheet" href="studio.css">
 </head>
 <body class="dark-theme">
   <script>
     try {
-      var savedTheme = localStorage.getItem('cinepulse_theme_v3') || localStorage.getItem('cinepulse_theme') || 'dark';
+      var savedTheme = localStorage.getItem('cinepulse_theme_v3') || localStorage.getItem('cinepulse_theme') || 'light';
       if (savedTheme === 'light') {
         document.body.classList.add('light-theme');
         document.body.classList.remove('dark-theme');
@@ -35,22 +36,10 @@
       }
     } catch(e) {}
   </script>
-  <!-- Live Breaking Studio Alert Ticker Tape -->
-  <div class="ticker-tape" id="tickerTape">
-    <div class="ticker-badge">LIVE STUDIO ALERTS</div>
-    <div class="ticker-track">
-      <div class="ticker-item">⚡ <strong>VIRAL SPIKE:</strong> <em>'Tumbbad'</em> midnight streaming velocity up +48% in South Asia &bull; Recommend prime hero slot</div>
-      <div class="ticker-item">🛡️ <strong>CHURN DEFENSE:</strong> <em>'Stranger Things'</em> Season 4 completion reached 87.3% &bull; Bridge content sequence engaged for 384K accounts</div>
-      <div class="ticker-item">💰 <strong>AD-TIER SURGE:</strong> <em>'Squid Game'</em> commanding record $46.00/CPM &bull; Ad revenue pacing +28% ahead of quarterly forecast</div>
-      <div class="ticker-item">⚠ <strong>RIGHTS RENEGOTIATION:</strong> Warner Bros library renewal window opens in 34 days &bull; Projected savings: ₹340M ($4.1M)</div>
-      <div class="ticker-item">🌟 <strong>GLOBAL BENCHMARK:</strong> <em>'RRR'</em> and <em>'3 Idiots'</em> surpass 1,000% ROI milestone across international territories</div>
-    </div>
-  </div>
-
   <!-- App Layout -->
   <div class="app-layout">
     <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
+    <button id="navToggle" aria-controls="sidebar" aria-expanded="false">☰　CinePulse</button><aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-badge">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -59,15 +48,15 @@
         </div>
         <div class="brand-text">
           <span class="brand-title">CinePulse</span>
-          <span class="brand-sub">DECISION INTELLIGENCE OS</span>
+          <span class="brand-sub">PORTFOLIO ANALYTICS</span>
         </div>
       </div>
 
-      <div class="nav-section-label">STUDIO INTELLIGENCE</div>
+      <div class="nav-section-label">WORKSPACE</div>
       <nav class="nav-menu">
         <button class="nav-item active" data-tab="overview">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-          <span>Command Center</span>
+          <span>Overview</span>
         </button>
 
         <button class="nav-item" data-tab="movies">
@@ -113,10 +102,10 @@
 
         <button class="nav-item highlight" data-tab="simulator">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-          <span>AI Decision Simulator</span>
+          <span>Budget simulator</span>
         </button>
 
-        <div class="nav-section-label" style="margin-top:12px">ADVANCED INTELLIGENCE</div>
+        <div class="nav-section-label" style="margin-top:12px">RESEARCH</div>
 
         <!-- NEW CRITICAL FEATURE: Rights & Licensing Calendar -->
         <button class="nav-item feature-hot" data-tab="rights">
@@ -144,8 +133,8 @@
         <button class="copilot-nav-trigger" id="openCopilotBtn">
           <div class="copilot-icon-glow">✨</div>
           <div class="copilot-label">
-            <strong>Ask CinePulse AI</strong>
-            <span>Studio Strategic Copilot</span>
+            <strong>Ask CinePulse</strong>
+            <span>Demo assistant</span>
           </div>
         </button>
 
@@ -155,8 +144,8 @@
             <span>APPEARANCE</span>
           </div>
           <div class="sidebar-theme-buttons">
-            <button class="sb-theme-btn" id="sbThemeLight" title="Executive Light Theme">☀️ Light</button>
-            <button class="sb-theme-btn active" id="sbThemeDark" title="Obsidian Dark Theme">🌙 Dark</button>
+            <button class="sb-theme-btn" id="sbThemeLight" title="Executive Light Theme">Light</button>
+            <button class="sb-theme-btn active" id="sbThemeDark" title="Obsidian Dark Theme">Dark</button>
           </div>
         </div>
       </div>
@@ -167,8 +156,8 @@
       <!-- Top Header -->
       <header class="top-header">
         <div class="header-left">
-          <h1 id="pageTitle">Executive Command Center</h1>
-          <p class="header-sub">Strategic Decision Intelligence, Churn Defense & Capital Efficiency Layer</p>
+          <h1 id="pageTitle">Portfolio overview</h1>
+          <p class="header-sub">Studio workspace　/　Sample data</p>
         </div>
 
         <div class="header-controls">
@@ -194,181 +183,35 @@
           </div>
 
           <!-- Timeframe Selector -->
-          <div class="timeframe-select">
-            <select id="timeframeSelect" aria-label="Select Timeframe">
-              <option value="LTM" selected>Last 12 Months (LTM)</option>
-              <option value="YTD">Year to Date (YTD)</option>
-              <option value="Q4">Current Quarter (Q4)</option>
-              <option value="ALL">All-Time Catalog</option>
-            </select>
-          </div>
-
+          <select id="scope" aria-label="Portfolio format"><option value="">All titles</option><option value="Movie">Movies</option><option value="Series">Series</option></select>
           <!-- CSV Upload -->
           <label class="btn btn-secondary upload-btn">
             <input id="csvFile" type="file" accept=".csv,text/csv">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-            <span>Import CSV</span>
+            <span>Check CSV rows</span>
           </label>
 
-          <!-- Export Report -->
+          <!-- Export JSON -->
           <button id="exportBtn" class="btn btn-primary">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            <span>Export Report</span>
+            <span>Export JSON</span>
           </button>
         </div>
       </header>
 
       <!-- VIEW 1: EXECUTIVE COMMAND CENTER -->
       <section id="view-overview" class="view-panel active">
-        <!-- Hero Metrics Row -->
-        <div class="metrics-grid">
-          <div class="metric-card glow-cyan">
-            <div class="metric-header">
-              <span class="metric-label">TOTAL PLATFORM REVENUE</span>
-              <span class="trend-pill positive">+14.2% YoY</span>
-            </div>
-            <div class="metric-value" id="kpiTotalRevenue">₹3.48B</div>
-            <div class="metric-footer">
-              <span class="sub-metric">SVOD (67%) + AVOD Ads (33%)</span>
-              <div class="sparkline-bar"><div class="fill" style="width: 82%;"></div></div>
-            </div>
-          </div>
-
-          <div class="metric-card glow-violet">
-            <div class="metric-header">
-              <span class="metric-label">TOTAL CONTENT INVESTMENT</span>
-              <span class="trend-pill neutral">Amortized</span>
-            </div>
-            <div class="metric-value" id="kpiContentCost">₹2.02B</div>
-            <div class="metric-footer">
-              <span class="sub-metric">Production (79.7%) + Licensing (7.2%)</span>
-              <div class="sparkline-bar"><div class="fill fill-violet" style="width: 65%;"></div></div>
-            </div>
-          </div>
-
-          <div class="metric-card glow-emerald">
-            <div class="metric-header">
-              <span class="metric-label">NET CONTRIBUTION PROFIT</span>
-              <span class="trend-pill positive">41.9% Margin</span>
-            </div>
-            <div class="metric-value" id="kpiContributionProfit">₹1.46B</div>
-            <div class="metric-footer">
-              <span class="sub-metric">After Platform Delivery & Marketing</span>
-              <div class="sparkline-bar"><div class="fill fill-emerald" style="width: 74%;"></div></div>
-            </div>
-          </div>
-
-          <div class="metric-card glow-red">
-            <div class="metric-header">
-              <span class="metric-label">PORTFOLIO ROI</span>
-              <span class="trend-pill positive">Top Decile</span>
-            </div>
-            <div class="metric-value" id="kpiPortfolioRoi">+72.3%</div>
-            <div class="metric-footer">
-              <span class="sub-metric">Strong Positive Streaming Capital Yield</span>
-              <div class="sparkline-bar"><div class="fill fill-red" style="width: 88%;"></div></div>
-            </div>
-          </div>
-
-          <div class="metric-card glow-amber">
-            <div class="metric-header">
-              <span class="metric-label">CHURN DEFENSE SCORE</span>
-              <span class="trend-pill positive">High Retention</span>
-            </div>
-            <div class="metric-value" id="kpiChurnDefense">94.2/100</div>
-            <div class="metric-footer">
-              <span class="sub-metric">₹185M Subscription Value Preserved</span>
-              <div class="sparkline-bar"><div class="fill fill-amber" style="width: 94%;"></div></div>
-            </div>
-          </div>
-
-          <div class="metric-card glow-blue">
-            <div class="metric-header">
-              <span class="metric-label">TOTAL WATCH HOURS</span>
-              <span class="trend-pill positive">1M Views</span>
-            </div>
-            <div class="metric-value" id="kpiWatchHours">4.11M hrs</div>
-            <div class="metric-footer">
-              <span class="sub-metric">50,000 Catalog Assets Active</span>
-              <div class="sparkline-bar"><div class="fill fill-blue" style="width: 70%;"></div></div>
-            </div>
-          </div>
+        <div id="summary" aria-live="polite"></div>
+        <div class="overview-charts">
+          <article class="sheet">
+            <div class="sheet-head"><h2>Genre performance</h2><select aria-label="Rank genres by" id="rankBy"><option value="total_revenue">Revenue</option><option value="total_watch_hours">Watch hours</option></select></div>
+            <div id="genres"></div>
+          </article>
+          <article class="sheet"><div class="sheet-head"><h2>Portfolio decisions</h2></div><div id="mix"></div></article>
         </div>
-
-        <!-- Middle Charts Row -->
-        <div class="charts-grid">
-          <!-- Revenue vs Content Cost Bar / Trend -->
-          <div class="chart-card flex-2">
-            <div class="card-header">
-              <div>
-                <span class="eyebrow">PORTFOLIO TRAJECTORY</span>
-                <h2 class="card-title">Streaming Revenue vs. Content Capital Outlay</h2>
-              </div>
-              <div class="legend-group">
-                <span class="legend-item"><i class="dot-cyan"></i> Streaming Revenue (SVOD+AVOD)</span>
-                <span class="legend-item"><i class="dot-violet"></i> Total Content Spend</span>
-              </div>
-            </div>
-            <div class="canvas-container">
-              <canvas id="revenueCostCanvas" height="230"></canvas>
-            </div>
-          </div>
-
-          <!-- Strategic Decision Donut -->
-          <div class="chart-card flex-1">
-            <div class="card-header">
-              <div>
-                <span class="eyebrow">ACTIONABLE GOVERNANCE</span>
-                <h2 class="card-title">Executive Decision Mix</h2>
-              </div>
-            </div>
-            <div class="canvas-container center-content">
-              <canvas id="decisionDonutCanvas" width="220" height="200"></canvas>
-              <div class="decision-legend" id="decisionLegend"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Breakout Titles & Regional Split -->
-        <div class="split-grid">
-          <div class="chart-card flex-1">
-            <div class="card-header">
-              <div>
-                <span class="eyebrow">MARQUEE PERFORMERS</span>
-                <h2 class="card-title">Top Breakout Blockbusters & Series</h2>
-              </div>
-              <button class="text-link" id="viewAllMoviesBtn">View All Movies &rarr;</button>
-            </div>
-            <div class="table-container">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Title</th>
-                    <th>Genre</th>
-                    <th>Watch Hours</th>
-                    <th>Attributed Revenue</th>
-                    <th>ROI</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="topTitlesBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="chart-card flex-1">
-            <div class="card-header">
-              <div>
-                <span class="eyebrow">GEOGRAPHIC PENETRATION</span>
-                <h2 class="card-title">Top Regional Markets</h2>
-              </div>
-            </div>
-            <div class="regional-bar-list" id="regionalList"></div>
-          </div>
-        </div>
+        <article class="sheet"><div class="sheet-head"><h2>Top titles by revenue</h2><button class="text-link" id="viewAllMoviesBtn">Explore catalogue →</button></div>
+        <div class="table-container"><table class="data-table"><thead><tr><th>Title</th><th>Genre</th><th>Watch hours</th><th>Revenue</th><th>ROI</th><th>Decision</th></tr></thead><tbody id="topTitlesBody"></tbody></table></div></article>
       </section>
-
-      <!-- VIEW 2: CONTENT EXPLORER (REAL MOVIES & SERIES) -->
       <section id="view-movies" class="view-panel">
         <!-- Spotlight Banner -->
         <div class="spotlight-banner" id="spotlightBanner">
@@ -384,7 +227,7 @@
             </div>
             <p class="spotlight-desc" id="spotDesc">A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.</p>
             <div class="spotlight-actions">
-              <button class="btn btn-primary" id="spotInspectBtn">Inspect Intelligence Dossier</button>
+              <button class="btn btn-primary" id="spotInspectBtn">View title details</button>
               <span class="spotlight-stat">ROI: <strong class="text-cyan" id="spotRoi">+195.7%</strong></span>
               <span class="spotlight-stat">Views: <strong id="spotViews">15.5M</strong></span>
             </div>
@@ -395,7 +238,7 @@
         <div class="filter-toolbar">
           <div class="search-box">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="movieSearch" placeholder="Search real movies, series, stars, directors...">
+            <input type="text" id="movieSearch" placeholder="Search titles, genres, studios or cast…">
           </div>
 
           <div class="filter-group">
@@ -1117,7 +960,7 @@
       <div class="copilot-brand">
         <div class="copilot-dot-glow"></div>
         <div>
-          <h3>Ask CinePulse AI</h3>
+          <h3>Ask CinePulse</h3>
           <span>Conversational Studio CFO & Content Intelligence Copilot</span>
         </div>
       </div>
@@ -1128,7 +971,7 @@
       <div class="copilot-message bot">
         <div class="avatar">✨</div>
         <div class="bubble">
-          <p>Hello. I am your <strong>CinePulse Strategic Copilot</strong>. I have indexed viewing velocity, financial return on capital, post-finale churn vulnerability, and ad yields across your entire 50,000 title catalog.</p>
+          <p>Hello. I am your <strong>CinePulse Strategic Copilot</strong>. I have indexed viewing velocity, financial return on capital, post-finale churn vulnerability, and ad yields across the demo catalog.</p>
           <p style="margin-top: 6px;">How can I assist your executive programming decisions today?</p>
         </div>
       </div>

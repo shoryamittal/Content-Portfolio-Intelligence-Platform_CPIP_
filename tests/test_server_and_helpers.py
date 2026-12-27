@@ -5,27 +5,37 @@ and Power BI / Glassmorphic UI Helper Visualizations.
 """
 
 import json
+from threading import Thread
 import urllib.request
 import urllib.error
 import plotly.graph_objects as go
 import pytest
 
-from serve_dashboard import is_port_available
+from serve_dashboard import DashboardHandler, RobustServer, is_port_available
 from helpers import apply_plotly_theme, create_kpi_gauge, create_waterfall_chart
 
 
 class TestDashboardServer:
     """Tests the running flagship HTTP dashboard server."""
 
-    BASE_URL = "http://localhost:8080"
+    @pytest.fixture(scope="class", autouse=True)
+    @classmethod
+    def dashboard(cls):
+        with RobustServer(("127.0.0.1", 0), DashboardHandler) as server:
+            cls.BASE_URL = f"http://127.0.0.1:{server.server_port}"
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                yield
+            finally:
+                server.shutdown()
+                thread.join()
 
     def test_port_availability_utility(self):
-        """Verifies port availability detection on ephemeral sockets."""
-        # Port 8080 is currently occupied by the running server
-        assert is_port_available(8080) is False
-
-        # Port 59999 is likely free
-        assert is_port_available(59999) is True
+        with RobustServer(("127.0.0.1", 0), DashboardHandler) as server:
+            port = server.server_port
+            assert not is_port_available(port)
+        assert is_port_available(port)
 
     @pytest.mark.parametrize("endpoint", ["/health", "/api/health", "/status", "/api/status"])
     def test_health_endpoints(self, endpoint):
@@ -42,7 +52,7 @@ class TestDashboardServer:
                 body = json.loads(resp.read().decode("utf-8"))
                 assert body["status"] == "UP"
                 assert body["healthy"] is True
-                assert body["version"] == "2.4.0"
+                assert body["version"] == "2.5.0"
         except urllib.error.URLError as e:
             pytest.fail(f"Flagship server health check failed at {url}: {e}")
 

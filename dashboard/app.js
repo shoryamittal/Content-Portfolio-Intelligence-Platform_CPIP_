@@ -859,6 +859,7 @@ function formatCurrency(valINR, compact = true) {
 function formatNumber(n) {
   if (!n && n !== 0) return '0';
   const num = Number(n);
+  if (num >= 1e9) return `${(num / 1e9).toFixed(2)}B`;
   if (num >= 1e6) return `${(num / 1e6).toFixed(1)}M`;
   if (num >= 1e3) return `${(num / 1e3).toFixed(1)}K`;
   return num.toLocaleString();
@@ -910,7 +911,7 @@ async function initDashboard() {
 
   // Set real count badge
   const badge = document.querySelector('#realCountBadge');
-  if (badge) badge.textContent = `${STATE.catalog.length}+`;
+  if (badge) badge.textContent = String(STATE.catalog.length);
 
   // Setup features depending on catalog
   setupArena();
@@ -957,27 +958,22 @@ function switchTab(tabKey) {
   // Update Page Title
   const titleEl = document.querySelector('#pageTitle');
   const titleMap = {
-    overview: 'Executive Command Center',
-    movies: 'Content Explorer & Real Titles Showcase',
-    arena: 'Head-to-Head Content Battle Arena',
-    churn: 'Post-Finale Churn Defense & Bridge Content Engine',
-    adtier: 'Hybrid AVOD & Ad-Tier Monetization Intelligence',
-    portfolio: 'Content Economics & Financial Matrix',
-    viewership: 'Audience Funnels & Viewership Analytics',
-    regional: 'Global Regional Market Penetration',
-    simulator: 'AI Content Greenlight & Decision Simulator',
-    rights: 'Content Rights & Licensing Expiration Calendar',
-    talent: 'Talent ROI Intelligence — Director & Actor Value Index',
-    discovery: 'A/B Testing Intelligence & Search Discovery Gap Analyzer'
+    overview: 'Portfolio overview', movies: 'Content explorer', arena: 'Compare titles',
+    churn: 'Audience retention', adtier: 'Advertising revenue', portfolio: 'Content economics',
+    viewership: 'Audience insights', regional: 'Global markets', simulator: 'Budget simulator',
+    rights: 'Rights calendar', talent: 'Talent performance', discovery: 'Content discovery'
   };
+  document.querySelector('#scope').hidden = tabKey !== 'overview';
+  document.querySelector('#sidebar').classList.remove('shown');
+  document.querySelector('#navToggle').setAttribute('aria-expanded', 'false');
+  window.scrollTo(0, 0);
   if (titleEl && titleMap[tabKey]) {
     titleEl.textContent = titleMap[tabKey];
   }
 
   // Trigger chart redrawing on active tab
   if (tabKey === 'overview') {
-    renderRevenueChart();
-    renderDecisionDonut();
+    renderOverview();
   } else if (tabKey === 'arena') {
     renderArenaBattle();
   } else if (tabKey === 'churn') {
@@ -1035,9 +1031,9 @@ function setupThemeToggle() {
   if (sbBtnLight) sbBtnLight.addEventListener('click', (e) => { e.preventDefault(); applyTheme('light'); });
 
   // Default to obsidian Dark Theme on initial visit / upgrade
-  let savedTheme = 'dark';
+  let savedTheme = 'light';
   try {
-    savedTheme = localStorage.getItem('cinepulse_theme_v3') || localStorage.getItem('cinepulse_theme') || 'dark';
+    savedTheme = localStorage.getItem('cinepulse_theme_v3') || localStorage.getItem('cinepulse_theme') || 'light';
   } catch(e) {}
 
   applyTheme(savedTheme, true);
@@ -1083,11 +1079,7 @@ function applyTheme(theme, skipRender = false) {
 // 5. RENDERING CORE VIEWS
 // ==============================================================================
 function renderAllViews() {
-  renderCommandCenterMetrics();
-  renderRevenueChart();
-  renderDecisionDonut();
-  renderTopTitlesTable();
-  renderRegionalList();
+  renderOverview();
   renderSpotlight();
   renderMovieCards();
   renderArenaBattle();
@@ -1107,223 +1099,51 @@ function renderAllViews() {
 // ------------------------------------------------------------------------------
 // VIEW 1: COMMAND CENTER
 // ------------------------------------------------------------------------------
-function renderCommandCenterMetrics() {
-  // Aggregate real catalog + warehouse scaling
-  const totalRev = 3480000000;
-  const totalCost = 2120000000;
-  const netProfit = totalRev - totalCost;
-  const roi = (netProfit / totalCost) * 100;
+const scopeFilter = document.querySelector('#scope');
+const rankBy = document.querySelector('#rankBy');
+scopeFilter.onchange = rankBy.onchange = renderOverview;
+const menu = document.querySelector('#navToggle');
+menu.onclick = () => menu.setAttribute('aria-expanded', document.querySelector('#sidebar').classList.toggle('shown'));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') menu.click();
+});
 
-  const elRev = document.querySelector('#kpiTotalRevenue');
-  if (elRev) elRev.textContent = formatCurrency(totalRev);
-
-  const elCost = document.querySelector('#kpiContentCost');
-  if (elCost) elCost.textContent = formatCurrency(totalCost);
-
-  const elProfit = document.querySelector('#kpiContributionProfit');
-  if (elProfit) elProfit.textContent = formatCurrency(netProfit);
-
-  const elRoi = document.querySelector('#kpiPortfolioRoi');
-  if (elRoi) elRoi.textContent = `+${roi.toFixed(1)}%`;
-
-  const elChurn = document.querySelector('#kpiChurnDefense');
-  if (elChurn) elChurn.textContent = '94.2/100';
-
-  const elHours = document.querySelector('#kpiWatchHours');
-  if (elHours) elHours.textContent = '142.8M';
-
-  const elReady = document.querySelector('#kpiDecisionReadiness');
-  if (elReady) elReady.textContent = '94.6%';
-}
-
-function renderRevenueChart() {
-  const canvas = document.querySelector('#revenueCostCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  canvas.width = canvas.parentElement.clientWidth || 600;
-  canvas.height = 230;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const revPoints = [210, 240, 260, 290, 275, 310, 340, 360, 350, 390, 420, 460];
-  const costPoints = [160, 175, 180, 195, 210, 205, 220, 230, 240, 250, 265, 280];
-
-  const w = canvas.width;
-  const h = canvas.height;
-  const padLeft = 45;
-  const padRight = 20;
-  const padBottom = 30;
-  const padTop = 20;
-
-  const chartW = w - padLeft - padRight;
-  const chartH = h - padTop - padBottom;
-  const maxVal = 500;
-
-  // Draw Grid Lines
-  ctx.strokeStyle = isLightTheme() ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.06)';
-  ctx.lineWidth = 1;
-  ctx.fillStyle = isLightTheme() ? '#475569' : '#64748b';
-  ctx.font = '10px JetBrains Mono';
-
-  for (let i = 0; i <= 4; i++) {
-    const yVal = (maxVal / 4) * i;
-    const yPos = padTop + chartH - (i / 4) * chartH;
-    ctx.beginPath();
-    ctx.moveTo(padLeft, yPos);
-    ctx.lineTo(w - padRight, yPos);
-    ctx.stroke();
-
-    const label = STATE.currency === 'USD' ? `$${(yVal / 83.5).toFixed(0)}M` : `₹${yVal}M`;
-    ctx.fillText(label, 6, yPos + 3);
-  }
-
-  // Draw X labels
-  const stepX = chartW / (months.length - 1);
-  months.forEach((m, idx) => {
-    const x = padLeft + idx * stepX;
-    ctx.fillText(m, x - 10, h - 10);
-  });
-
-  // Helper to draw smooth series
-  function drawLine(points, color, glowColor, fillColor) {
-    ctx.save();
-    ctx.beginPath();
-    points.forEach((val, idx) => {
-      const x = padLeft + idx * stepX;
-      const y = padTop + chartH - (val / maxVal) * chartH;
-      if (idx === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 3;
-    ctx.shadowColor = glowColor;
-    ctx.shadowBlur = 12;
-    ctx.stroke();
-
-    if (fillColor) {
-      ctx.lineTo(padLeft + (points.length - 1) * stepX, padTop + chartH);
-      ctx.lineTo(padLeft, padTop + chartH);
-      ctx.closePath();
-      ctx.fillStyle = fillColor;
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // Draw dots
-    points.forEach((val, idx) => {
-      const x = padLeft + idx * stepX;
-      const y = padTop + chartH - (val / maxVal) * chartH;
-      ctx.beginPath();
-      ctx.arc(x, y, 4, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.strokeStyle = isLightTheme() ? '#ffffff' : '#07090e';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    });
-  }
-
-  // Revenue Fill Gradient
-  const gradRev = ctx.createLinearGradient(0, padTop, 0, h - padBottom);
-  gradRev.addColorStop(0, isLightTheme() ? 'rgba(2, 132, 199, 0.22)' : 'rgba(0, 210, 255, 0.25)');
-  gradRev.addColorStop(1, isLightTheme() ? 'rgba(2, 132, 199, 0.00)' : 'rgba(0, 210, 255, 0.00)');
-
-  const revLineColor = isLightTheme() ? '#0284c7' : '#00d2ff';
-  const revGlowColor = isLightTheme() ? 'rgba(2, 132, 199, 0.35)' : 'rgba(0, 210, 255, 0.6)';
-  const costLineColor = isLightTheme() ? '#7c3aed' : '#8b5cf6';
-  const costGlowColor = isLightTheme() ? 'rgba(124, 58, 237, 0.3)' : 'rgba(139, 92, 246, 0.5)';
-
-  drawLine(revPoints, revLineColor, revGlowColor, gradRev);
-  drawLine(costPoints, costLineColor, costGlowColor, null);
-}
-
-function renderDecisionDonut() {
-  const canvas = document.querySelector('#decisionDonutCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const data = [
-    { label: 'EXPAND', count: 16472, share: 33, color: isLightTheme() ? '#059669' : '#10b981' },
-    { label: 'RENEW', count: 7370, share: 15, color: isLightTheme() ? '#0284c7' : '#00d2ff' },
-    { label: 'MONITOR', count: 5955, share: 12, color: isLightTheme() ? '#2563eb' : '#3b82f6' },
-    { label: 'COST REVIEW', count: 19762, share: 39, color: isLightTheme() ? '#d97706' : '#f59e0b' },
-    { label: 'EXIT', count: 441, share: 1, color: isLightTheme() ? '#dc2626' : '#e50914' }
+function renderOverview() {
+  const titles = STATE.catalog.filter(t => !scopeFilter.value || t.content_type === scopeFilter.value);
+  const sum = key => titles.reduce((total, t) => total + t[key], 0);
+  const revenue = sum('total_revenue');
+  const profit = sum('contribution_profit');
+  const stats = [
+    ['Total revenue', formatCurrency(revenue), titles.length + ' titles'],
+    ['Contribution profit', formatCurrency(profit), 'After content and marketing'],
+    ['Profitable titles', titles.filter(t => t.contribution_profit > 0).length, 'Positive contribution'],
+    ['Watch hours', formatNumber(sum('total_watch_hours')), 'Total viewing time']
   ];
-
-  const cx = canvas.width / 2;
-  const cy = canvas.height / 2;
-  const radius = 70;
-  const innerRadius = 45;
-
-  let startAngle = -Math.PI / 2;
-
-  ctx.save();
-  data.forEach(slice => {
-    const sliceAngle = (slice.share / 100) * (Math.PI * 2);
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
-    ctx.arc(cx, cy, innerRadius, startAngle + sliceAngle, startAngle, true);
-    ctx.closePath();
-    ctx.fillStyle = slice.color;
-    ctx.shadowColor = slice.color;
-    ctx.shadowBlur = isLightTheme() ? 4 : 8;
-    ctx.fill();
-    startAngle += sliceAngle;
-  });
-  ctx.restore();
-
-  // Render Legend
-  const legend = document.querySelector('#decisionLegend');
-  if (legend) {
-    legend.innerHTML = data.map(d => `
-      <div class="decision-legend-row">
-        <span style="color: ${d.color}; font-weight: 700;">● ${d.label}</span>
-        <span><strong>${d.share}%</strong> (${d.count.toLocaleString()} titles)</span>
-      </div>
-    `).join('');
+  document.querySelector('#summary').innerHTML = stats.map(([label,value,detail]) =>
+    `<article class="stat"><span>${label}</span><strong>${value}</strong><small>${detail}</small></article>`).join('');
+  const groups = new Map();
+  for (const t of titles) groups.set(t.genre,(groups.get(t.genre)||0)+t[rankBy.value]);
+  const best = [...groups].sort((a,b)=>b[1]-a[1]).slice(0,6);
+  document.querySelector('#genres').innerHTML = best.map(([genre,value]) =>
+    `<div class="genre-row"><span>${genre}</span><div><i style="width:${100*value/best[0][1]}%"></i></div><b>${rankBy.value==='total_revenue'?formatCurrency(value):formatNumber(value)}</b></div>`).join('');
+  const decisions = {
+    EXPAND:['Expand','#17977c'], RENEW:['Renew','#7c76de'], MONITOR:['Monitor','#779bb5'],
+    COST_REVIEW:['Review cost','#ecad4d'], EXIT_OR_RENEGOTIATE:['Exit or renegotiate','#db7562']
+  };
+  let end=0;
+  const stops=[], rows=[];
+  for (const [key,[label,colour]] of Object.entries(decisions)) {
+    const count=titles.filter(t=>t.decision===key).length;
+    const start=end;
+    end+=100*count/(titles.length||1);
+    stops.push(`${colour} ${start}% ${end}%`);
+    rows.push(`<div class="mix-row"><i style="background:${colour}"></i>${label}<b>${count}</b></div>`);
   }
+  document.querySelector('#mix').innerHTML=`<div class="wheel" style="background:conic-gradient(${stops.join(',')})"><div><b>${titles.length}</b>Titles</div></div><div class="mix-list">${rows.join('')}</div>`;
+  document.querySelector('#topTitlesBody').innerHTML = titles.sort((a,b)=>b.total_revenue-a.total_revenue).slice(0,8).map(t=>
+    `<tr><td><button class="title-btn" onclick="openModal(${t.content_id})">${t.title}</button></td><td>${t.genre}</td><td>${formatNumber(t.total_watch_hours)}</td><td>${formatCurrency(t.total_revenue)}</td><td>${(t.content_roi*100).toFixed(0)}%</td><td><span class="decision-chip" style="--dot:${decisions[t.decision][1]}">${decisions[t.decision][0]}</span></td></tr>`).join('');
 }
 
-function renderTopTitlesTable() {
-  const tbody = document.querySelector('#topTitlesBody');
-  if (!tbody) return;
-
-  const topTitles = STATE.catalog.slice(0, 6);
-  tbody.innerHTML = topTitles.map(m => `
-    <tr>
-      <td>
-        <strong style="cursor: pointer;" onclick="openModal(${m.content_id})">${m.title}</strong>
-        <div style="font-size: 11px; color: #64748b;">${m.studio} &bull; ${m.release_year}</div>
-      </td>
-      <td><span class="meta-tag">${m.genre}</span></td>
-      <td>${formatNumber(m.total_watch_hours)} hrs</td>
-      <td class="text-cyan">${formatCurrency(m.total_revenue)}</td>
-      <td><strong style="color: ${isLightTheme() ? '#059669' : '#34d399'}; font-weight: 700;">+${(m.content_roi * 100).toFixed(0)}%</strong></td>
-      <td><button class="pill ${getDecisionClass(m.decision)}" onclick="openModal(${m.content_id})">${m.decision}</button></td>
-    </tr>
-  `).join('');
-}
-
-function renderRegionalList() {
-  const container = document.querySelector('#regionalList');
-  if (!container) return;
-
-  const top5 = REGIONAL_MARKETS.slice(0, 5);
-  const maxRev = top5[0].revenue;
-
-  container.innerHTML = top5.map(r => `
-    <div class="regional-item">
-      <div class="name">${r.region}</div>
-      <div class="track"><div class="bar" style="width: ${(r.revenue / maxRev) * 100}%;"></div></div>
-      <div class="val">${formatCurrency(r.revenue)}</div>
-    </div>
-  `).join('');
-}
-
-// ------------------------------------------------------------------------------
 // VIEW 2: REAL MOVIE EXPLORER
 // ------------------------------------------------------------------------------
 function renderSpotlight() {
@@ -1336,9 +1156,12 @@ function renderSpotlight() {
   document.querySelector('#spotDuration').textContent = `${top.duration_minutes} min`;
   document.querySelector('#spotImdb').textContent = top.imdb_rating;
   document.querySelector('#spotDesc').textContent = top.synopsis;
-  document.querySelector('#spotRoi').textContent = `+${(top.content_roi * 100).toFixed(1)}%`;
+  document.querySelector('#spotRoi').textContent = `${(top.content_roi * 100).toFixed(1)}%`;
   document.querySelector('#spotViews').textContent = formatNumber(top.total_views);
 
+  const decision = document.querySelector('#spotDecision');
+  decision.textContent = top.decision.replaceAll('_', ' ');
+  decision.className = 'pill ' + getDecisionClass(top.decision);
   const banner = document.querySelector('#spotlightBanner');
   if (banner && top.poster_url) {
     banner.style.backgroundImage = `linear-gradient(135deg, rgba(229, 9, 20, 0.15), rgba(15, 23, 42, 0.95)), url('${top.poster_url}')`;
@@ -1447,7 +1270,7 @@ function renderMovieCards() {
           </div>
           <div class="movie-metric">
             <span>PORTFOLIO ROI</span>
-            <strong style="color: ${isLightTheme() ? '#059669' : '#34d399'}; font-weight: 700;">+${(m.content_roi * 100).toFixed(0)}%</strong>
+            <strong style="color: ${isLightTheme() ? '#059669' : '#34d399'}; font-weight: 700;">${(m.content_roi * 100).toFixed(0)}%</strong>
           </div>
         </div>
       </div>
@@ -2087,7 +1910,7 @@ window.askCopilot = function(promptText) {
     } else {
       response = {
         title: "AI Studio Strategic Analysis",
-        text: `<p>Catalog indexed with 50,000 titles. High ROI concentration detected in premium sci-fi and Pan-India theatrical acquisitions.</p>`
+        text: `<p>Demo catalog loaded. High ROI concentration detected in premium sci-fi and Pan-India theatrical acquisitions.</p>`
       };
     }
 
@@ -2485,7 +2308,7 @@ function openModal(contentId) {
   document.querySelector('#modalMarketing').textContent = formatCurrency(movie.marketing_spend || 45000000, false);
   document.querySelector('#modalRevenue').textContent = formatCurrency(movie.total_revenue, false);
   document.querySelector('#modalProfit').textContent = formatCurrency(movie.contribution_profit, false);
-  document.querySelector('#modalRoi').textContent = `+${(movie.content_roi * 100).toFixed(1)}%`;
+  document.querySelector('#modalRoi').textContent = `${(movie.content_roi * 100).toFixed(1)}%`;
 
   document.querySelector('#modalViews').textContent = formatNumber(movie.total_views);
   document.querySelector('#modalHours').textContent = `${formatNumber(movie.total_watch_hours)} hrs`;
@@ -2541,26 +2364,8 @@ function setupFileUpload() {
     try {
       const text = await file.text();
       const lines = text.trim().split(/\r?\n/);
-      if (lines.length < 2) return;
-
-      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-      const parsedRows = [];
-
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-        const obj = {};
-        headers.forEach((h, idx) => {
-          const val = cols[idx];
-          obj[h] = !isNaN(Number(val)) && val !== '' ? Number(val) : val;
-        });
-        parsedRows.push(obj);
-      }
-
-      if (parsedRows.length > 0) {
-        alert(`Successfully imported ${parsedRows.length.toLocaleString()} warehouse records! Updating intelligence views...`);
-        // If content cost or scorecard was uploaded, recalculate
-        renderAllViews();
-      }
+      const rows = lines.slice(1).filter(line => line.trim()).length;
+      alert(`${rows.toLocaleString()} non-empty lines after the header. This preview does not change the dashboard.`);
     } catch (err) {
       alert('Error parsing CSV file: ' + err.message);
     }
