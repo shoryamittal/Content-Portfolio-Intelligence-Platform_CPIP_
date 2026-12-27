@@ -116,3 +116,33 @@ body .header-controls #exportBtn{box-shadow:none!important}
 body .spotlight-banner .btn-primary{background:#096c55!important;color:white!important;box-shadow:none!important}
 body #moviesGrid .movie-poster{position:relative;overflow:hidden}
 body #moviesGrid .movie-poster:before{content:'▶';display:grid;place-items:center;position:absolute;inset:0;font-size:36px;color:#ffffff99;background:linear-gradient(135deg,#113f3c66,transparent)}
+
+.header-sub a,#returns a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#returns{margin:auto;padding:clamp(16px,4vw,32px);border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);width:min(660px,94vw);max-height:90dvh;line-height:1.5;font:inherit;box-sizing:border-box}
+#returns::backdrop{background:#061b18aa}
+#returns h2{font-size:1.45rem;line-height:1.25}
+#returns p,#returns details{margin:16px 0;line-height:1.5;color:var(--sub);overflow-wrap:anywhere}
+#returns summary{cursor:pointer;color:var(--ink);font-weight:600}
+#returns .returns-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:.93rem}
+#returns button{font:inherit;font-weight:600;border:0;background:var(--tint);color:var(--ink);cursor:pointer;padding:10px 14px;border-radius:9px}
+#returns .close-returns{float:right;font-size:1.3rem;line-height:1;padding:8px 12px}
+#returns #pickCsv{background:#096c55;color:white}
+#returns #csvStatus{font-size:.94rem;font-weight:700;color:var(--ink)}
+#returns .returns-table{overflow:auto;max-height:36vh;border:1px solid var(--line);border-radius:12px}
+#returns table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+#returns :is(td,th){padding:10px;text-align:right;color:var(--ink);white-space:nowrap}
+#returns th{background:var(--tint);position:sticky;top:0}
+#returns :is(td,th):first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:72px}
+#returns td:last-child{font-weight:700;color:var(--accent)}
+@media(max-width:540px){
+  #returns table,#returns tbody{display:block}
+  #returns thead{position:absolute;clip-path:inset(100%);width:1px;overflow:hidden}
+  #returns tbody tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:8px}
+  #returns tbody td{padding:5px;text-align:left;overflow-wrap:anywhere;white-space:normal}
+  #returns tbody td:first-child{grid-column:1/-1;font-weight:bold}
+  #returns td::before{display:block;color:var(--sub);font-size:.78rem;font-weight:500}
+  #returns td:nth-child(2)::before{content:"Titles"}
+  #returns td:nth-child(3)::before{content:"Invested"}
+  #returns td:nth-child(4)::before{content:"Revenue"}
+  #returns td:nth-child(5)::before{content:"ROI"}
+}

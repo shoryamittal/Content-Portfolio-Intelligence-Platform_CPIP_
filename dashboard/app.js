@@ -887,7 +887,7 @@ async function initDashboard() {
   setupFilters();
   setupSimulator();
   setupModal();
-  setupFileUpload();
+  setupReturns();
   setupExport();
 
   // Load catalog data
@@ -1879,8 +1879,9 @@ window.askCopilot = function(promptText) {
   userMsg.className = 'copilot-message user';
   userMsg.innerHTML = `
     <div class="avatar">👤</div>
-    <div class="bubble">${promptText}</div>
+    <div class="bubble"></div>
   `;
+  userMsg.querySelector(".bubble").textContent = promptText;
   body.appendChild(userMsg);
   body.scrollTop = body.scrollHeight;
 
@@ -2353,25 +2354,6 @@ function closeModal() {
 // ------------------------------------------------------------------------------
 // FILE UPLOAD & EXPORT
 // ------------------------------------------------------------------------------
-function setupFileUpload() {
-  const fileInput = document.querySelector('#csvFile');
-  if (!fileInput) return;
-
-  fileInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    try {
-      const text = await file.text();
-      const lines = text.trim().split(/\r?\n/);
-      const rows = lines.slice(1).filter(line => line.trim()).length;
-      alert(`${rows.toLocaleString()} non-empty lines after the header. This preview does not change the dashboard.`);
-    } catch (err) {
-      alert('Error parsing CSV file: ' + err.message);
-    }
-  });
-}
-
 function setupExport() {
   const btn = document.querySelector('#exportBtn');
   if (!btn) return;

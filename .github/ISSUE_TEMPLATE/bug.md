@@ -1,3 +1,9 @@
+---
+name: Report a bug
+about: Help us reproduce a dashboard or calculation problem
+title: "Bug — "
+---
+
 What were you trying to do? Include the dashboard view or command.
 
 What did you expect, and what happened?

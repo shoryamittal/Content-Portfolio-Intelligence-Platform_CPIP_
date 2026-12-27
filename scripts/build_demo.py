@@ -10,7 +10,7 @@ def build():
     for name in ("styles.css", "studio.css"):
         css = (DASHBOARD / name).read_text(encoding="utf-8")
         html = html.replace(f'<link rel="stylesheet" href="{name}">', f"<style>{css}</style>")
-    for name in ("copilot_engine.js", "app.js"):
+    for name in ("returns.js", "copilot_engine.js", "app.js"):
         code = (DASHBOARD / name).read_text(encoding="utf-8")
         if name == "app.js":
             fetch = "const res = await fetch('catalog.json');"

@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CinePulse · Portfolio analytics</title>
+  <title>CinePulse · CPIP portfolio analytics</title>
+  <meta name="description" content="Compare 50 simulated titles or calculate portfolio returns from your own CSV in your browser. No signup or upload required.">
+  <meta name="referrer" content="no-referrer">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2832,6 +2834,36 @@ body .header-controls #exportBtn{box-shadow:none!important}
 body .spotlight-banner .btn-primary{background:#096c55!important;color:white!important;box-shadow:none!important}
 body #moviesGrid .movie-poster{position:relative;overflow:hidden}
 body #moviesGrid .movie-poster:before{content:'▶';display:grid;place-items:center;position:absolute;inset:0;font-size:36px;color:#ffffff99;background:linear-gradient(135deg,#113f3c66,transparent)}
+
+.header-sub a,#returns a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#returns{margin:auto;padding:clamp(16px,4vw,32px);border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);width:min(660px,94vw);max-height:90dvh;line-height:1.5;font:inherit;box-sizing:border-box}
+#returns::backdrop{background:#061b18aa}
+#returns h2{font-size:1.45rem;line-height:1.25}
+#returns p,#returns details{margin:16px 0;line-height:1.5;color:var(--sub);overflow-wrap:anywhere}
+#returns summary{cursor:pointer;color:var(--ink);font-weight:600}
+#returns .returns-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:.93rem}
+#returns button{font:inherit;font-weight:600;border:0;background:var(--tint);color:var(--ink);cursor:pointer;padding:10px 14px;border-radius:9px}
+#returns .close-returns{float:right;font-size:1.3rem;line-height:1;padding:8px 12px}
+#returns #pickCsv{background:#096c55;color:white}
+#returns #csvStatus{font-size:.94rem;font-weight:700;color:var(--ink)}
+#returns .returns-table{overflow:auto;max-height:36vh;border:1px solid var(--line);border-radius:12px}
+#returns table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+#returns :is(td,th){padding:10px;text-align:right;color:var(--ink);white-space:nowrap}
+#returns th{background:var(--tint);position:sticky;top:0}
+#returns :is(td,th):first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:72px}
+#returns td:last-child{font-weight:700;color:var(--accent)}
+@media(max-width:540px){
+  #returns table,#returns tbody{display:block}
+  #returns thead{position:absolute;clip-path:inset(100%);width:1px;overflow:hidden}
+  #returns tbody tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:8px}
+  #returns tbody td{padding:5px;text-align:left;overflow-wrap:anywhere;white-space:normal}
+  #returns tbody td:first-child{grid-column:1/-1;font-weight:bold}
+  #returns td::before{display:block;color:var(--sub);font-size:.78rem;font-weight:500}
+  #returns td:nth-child(2)::before{content:"Titles"}
+  #returns td:nth-child(3)::before{content:"Invested"}
+  #returns td:nth-child(4)::before{content:"Revenue"}
+  #returns td:nth-child(5)::before{content:"ROI"}
+}
 </style>
 </head>
 <body class="dark-theme">
@@ -2968,7 +3000,7 @@ body #moviesGrid .movie-poster:before{content:'▶';display:grid;place-items:cen
       <header class="top-header">
         <div class="header-left">
           <h1 id="pageTitle">Portfolio overview</h1>
-          <p class="header-sub">Studio workspace　/　Sample data</p>
+          <p class="header-sub">Sample data　/　<a href="https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_" target="_blank" rel="noopener">GitHub</a>　/　<a href="https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/issues/new?template=field-report.md" target="_blank" rel="noopener">Give feedback</a></p>
         </div>
 
         <div class="header-controls">
@@ -2996,11 +3028,10 @@ body #moviesGrid .movie-poster:before{content:'▶';display:grid;place-items:cen
           <!-- Timeframe Selector -->
           <select id="scope" aria-label="Portfolio format"><option value="">All titles</option><option value="Movie">Movies</option><option value="Series">Series</option></select>
           <!-- CSV Upload -->
-          <label class="btn btn-secondary upload-btn">
-            <input id="csvFile" type="file" accept=".csv,text/csv">
+          <button type="button" class="btn btn-secondary" id="openReturns" aria-haspopup="dialog">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-            <span>Check CSV rows</span>
-          </label>
+            <span>Analyse CSV</span>
+          </button>
 
           <!-- Export JSON -->
           <button id="exportBtn" class="btn btn-primary">
@@ -3808,6 +3839,148 @@ body #moviesGrid .movie-poster:before{content:'▶';display:grid;place-items:cen
     </div>
   </div>
 
+  <dialog id="returns" aria-labelledby="returnsTitle">
+    <form method="dialog"><button aria-label="Close calculator" class="close-returns">×</button></form>
+    <h2 id="returnsTitle">Portfolio returns</h2>
+    <p>Choose a CSV to calculate returns by genre. Your file stays in this browser and the sample dashboard stays unchanged.</p>
+    <div class="returns-actions">
+      <button type="button" id="pickCsv">Choose CSV</button>
+      <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+      <a id="templateCsv" download="titles.csv">Download example</a>
+      <button type="button" id="resetCsv">Reset</button>
+    </div>
+    <p id="csvStatus" role="status"></p>
+    <div class="returns-table">
+      <table aria-label="Return on investment by genre">
+        <thead><tr><th>Genre</th><th>Titles</th><th>Invested</th><th>Revenue</th><th>ROI</th></tr></thead>
+        <tbody id="csvRows"></tbody>
+      </table>
+    </div>
+    <p id="csvLesson">The first title doubled its investment. The second broke even. Together they earned 100 on 1,000 invested, so the portfolio returned <b>10%</b>.</p>
+    <details><summary>File format and calculation</summary>
+      <p>Use one row per title in a UTF-8 CSV up to 25 MB. Include <code>genre_name</code>, <code>total_investment</code> and <code>total_revenue</code>. Use one currency, decimal points and no currency symbols. The browser supports up to 250 genres.</p>
+      <p>ROI = (total revenue − total investment) ÷ total investment × 100. A dash means zero investment. For larger files, use the <a href="https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_#analyse-your-own-csv" target="_blank" rel="noopener">Python tool</a>.</p>
+    </details>
+    <a href="https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/issues/new?template=field-report.md" target="_blank" rel="noopener">Share how you used CPIP</a>
+  </dialog>
+  <script>// Local-only CSV calculator. Keep file values out of HTML, URLs and persistent storage.
+const exampleCsv = "genre_name,total_investment,total_revenue\nDrama,100,200\nDrama,900,900\n";
+
+function* csvRecords(text) {
+  // Sticky matching handles embedded commas, doubled quotes and quoted newlines.
+  const field = /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r\n?|\n|$)/y;
+  let row = [], pos = text.startsWith("\uFEFF") ? 1 : 0;
+  while (pos < text.length) {
+    field.lastIndex = pos;
+    const match = field.exec(text);
+    if (!match) throw Error("Invalid quoting. Check the CSV and try again.");
+    pos = field.lastIndex;
+    row.push(match[1] === undefined ? match[2] : match[1].replace(/""/g, '"'));
+    if (match[3] === ",") {
+      if (pos < text.length) continue;
+      row.push("");
+    }
+    if (row.length > 1 || row[0].trim()) yield row;
+    row = [];
+  }
+}
+
+// Sum whole decimal units exactly, then round only the displayed totals (ties to even).
+const unit = 10n ** 18n;
+function amount(value, record) {
+  const parts = /^([+-]?)(\d{1,18})(?:\.(\d{1,18}))?$/.exec(value.trim());
+  if (!parts) throw Error("Record " + record + " needs numbers without currency symbols or thousands separators.");
+  return BigInt(parts[2] + (parts[3] || "").padEnd(18, "0")) * (parts[1] === "-" ? -1n : 1n);
+}
+
+function twoPlaces(n, divisor) {
+  const scaled = (n < 0n ? -n : n) * 100n;
+  let cents = scaled / divisor;
+  const twice = (scaled % divisor) * 2n;
+  if (twice > divisor || (twice === divisor && cents % 2n)) cents++;
+  return (n < 0n && cents ? "-" : "") + (cents / 100n) + "." + String(cents % 100n).padStart(2, "0");
+}
+
+function genreReturns(text) {
+  const records = csvRecords(text);
+  const header = records.next().value || [];
+  const [genre, cost, sales] = ["genre_name", "total_investment", "total_revenue"].map(key => {
+    const index = header.indexOf(key);
+    if (index < 0 || header.lastIndexOf(key) !== index) throw Error("Expected one " + key + " column. Download the example to check your format.");
+    return index;
+  });
+  const groups = new Map();
+  let record = 1;
+  for (const row of records) {
+    record++;
+    if (row.length !== header.length || !row[genre].trim()) throw Error("Check the genre and column count in record " + record + ".");
+    const label = row[genre].trim();
+    const invested = amount(row[cost], record);
+    if (invested < 0n) throw Error("Negative investment in record " + record + ".");
+    const totals = groups.get(label) || { count: 0, cost: 0n, revenue: 0n };
+    totals.count++;
+    totals.cost += invested;
+    totals.revenue += amount(row[sales], record);
+    groups.set(label, totals);
+    if (groups.size > 250) throw Error("More than 250 genres. Use the Python tool for this file.");
+  }
+  if (!groups.size) throw Error("Add at least one row below the header.");
+  return Array.from(groups, ([label, t]) => [
+    label, t.count, twoPlaces(t.cost, unit), twoPlaces(t.revenue, unit),
+    t.cost ? twoPlaces((t.revenue - t.cost) * 100n, t.cost) + "%" : "—"
+  ]);
+}
+
+function setupReturns() {
+  const byId = id => document.getElementById(id);
+  const modal = byId("returns");
+  const file = byId("csvFile");
+  const status = byId("csvStatus");
+  const rows = byId("csvRows");
+  let revision = 0;
+
+  function show(text, sample) {
+    const results = genreReturns(text);
+    rows.replaceChildren();
+    for (const result of results) {
+      const row = rows.insertRow();
+      for (const value of result) row.insertCell().textContent = value;
+    }
+    const count = results.reduce((sum, row) => sum + row[1], 0);
+    status.textContent = sample ? "Example · 2 titles" : "Your CSV · " + count.toLocaleString() + (count === 1 ? " title" : " titles");
+    byId("csvLesson").hidden = !sample;
+  }
+
+  function reset() {
+    revision++;
+    file.value = "";
+    show(exampleCsv, true);
+  }
+  byId("templateCsv").href = "data:text/csv;charset=utf-8," + encodeURIComponent(exampleCsv);
+  byId("resetCsv").onclick = reset;
+  byId("pickCsv").onclick = () => file.click();
+  file.onchange = async () => {
+    const selected = file.files[0];
+    if (!selected) return;
+    file.value = "";
+    const current = ++revision;
+    rows.replaceChildren();
+    byId("csvLesson").hidden = true;
+    status.textContent = "Reading file…";
+    try {
+      if (selected.size > 25000000) throw Error("Use the Python tool for files larger than 25 MB.");
+      const text = new TextDecoder("utf-8", {fatal: true}).decode(await selected.arrayBuffer());
+      if (revision === current) show(text, false);
+    } catch (error) {
+      if (revision === current) status.textContent = error.message;
+    }
+  };
+  const open = () => { reset(); modal.showModal(); };
+  byId("openReturns").onclick = open;
+  modal.onclose = reset;
+  if (location.hash === "#returns") open();
+}
+</script>
   <script>/**
  * CPIP - CinePulse AI Studio Copilot Engine
  * Client-Side Generative Strategic Reasoning System for OTT Executives
@@ -5029,7 +5202,7 @@ async function initDashboard() {
   setupFilters();
   setupSimulator();
   setupModal();
-  setupFileUpload();
+  setupReturns();
   setupExport();
 
   // Load catalog data
@@ -8922,8 +9095,9 @@ window.askCopilot = function(promptText) {
   userMsg.className = 'copilot-message user';
   userMsg.innerHTML = `
     <div class="avatar">👤</div>
-    <div class="bubble">${promptText}</div>
+    <div class="bubble"></div>
   `;
+  userMsg.querySelector(".bubble").textContent = promptText;
   body.appendChild(userMsg);
   body.scrollTop = body.scrollHeight;
 
@@ -9396,25 +9570,6 @@ function closeModal() {
 // ------------------------------------------------------------------------------
 // FILE UPLOAD & EXPORT
 // ------------------------------------------------------------------------------
-function setupFileUpload() {
-  const fileInput = document.querySelector('#csvFile');
-  if (!fileInput) return;
-
-  fileInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    try {
-      const text = await file.text();
-      const lines = text.trim().split(/\r?\n/);
-      const rows = lines.slice(1).filter(line => line.trim()).length;
-      alert(`${rows.toLocaleString()} non-empty lines after the header. This preview does not change the dashboard.`);
-    } catch (err) {
-      alert('Error parsing CSV file: ' + err.message);
-    }
-  });
-}
-
 function setupExport() {
   const btn = document.querySelector('#exportBtn');
   if (!btn) return;

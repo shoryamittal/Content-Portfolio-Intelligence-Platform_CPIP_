@@ -1,14 +1,22 @@
 # CPIP · Content Portfolio Intelligence Platform
 
-Which titles earn back their budgets? What changes when marketing costs rise? CPIP is an open-source analytics project for exploring these questions with a sample streaming catalogue.
+Which titles earn back their budgets? Compare 50 simulated titles in CinePulse or use your own CSV to calculate returns by genre. No account or installation needed.
 
-[Download the standalone HTML demo](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/raw/refs/heads/main/docs/CinePulse-Demo.html) · [Source ZIP](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/archive/refs/heads/main.zip) · [Sample data](dashboard/catalog.json) · [Architecture](docs/architecture.md) · [Contribute](CONTRIBUTING.md) · [MIT licence](LICENSE)
+**[Open the dashboard](https://cpip-cinepulse.xforetraders.chatgpt.site/)** · **[Try the CSV calculator](https://cpip-cinepulse.xforetraders.chatgpt.site/#returns)** · [Download the offline demo](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/raw/refs/heads/main/docs/CinePulse-Demo.html) · [Release notes](docs/releases/v2.5.0.md)
 
-![CinePulse overview showing sample portfolio performance](docs/overview.jpg)
+[![CinePulse overview showing sample portfolio performance](docs/overview.jpg)](https://cpip-cinepulse.xforetraders.chatgpt.site/)
+
+## Try a two-title portfolio
+
+1. [Download the example CSV](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/raw/refs/heads/main/examples/titles.csv) and open [Analyse CSV](https://cpip-cinepulse.xforetraders.chatgpt.site/#returns).
+2. Choose the file. The first title earned 200 on 100 invested. The other earned 900 on 900. Together they returned **10%**.
+3. Change the second revenue to 800 and reopen the file. The portfolio now breaks even.
+
+The calculator runs locally in your browser. It accepts UTF-8 CSV files up to 25 MB with up to 250 genres. It shows a separate table and leaves the demo catalogue unchanged. Use the [Python tool](#analyse-your-own-csv) to group by language or format, or process larger files.
 
 ## Run the interactive demo
 
-For the fastest start, download the standalone HTML above and open it in a browser. To run the source instead, use Python 3.11 or 3.12. The browser dashboard uses the standard library and bundled data. No database, account or API key is required.
+Open the standalone HTML in a browser, or run the [source ZIP](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/archive/refs/heads/main.zip) locally with Python 3.11 or 3.12. The dashboard requires no database or API key.
 
 ```sh
 git clone https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_.git
@@ -37,7 +45,7 @@ The catalogue uses familiar titles with illustrative metrics. Alerts and project
 | [50,000-row scorecard](data/analytics/content_performance_scorecard.csv) | Larger analytical exercises in Python or Power BI |
 | [Factory logs](industrial_raw_factory_logs.csv) | Data quality exercises in the companion EcoMetrics example |
 
-The browser loads the JSON catalogue, with a smaller embedded fallback if loading fails. The CSV check counts non-empty lines after the header. It does not replace the catalogue or recalculate metrics.
+The browser loads the JSON catalogue, with a smaller embedded fallback if loading fails. The standalone HTML includes the full 50-title catalogue.
 
 ## Analyse your own CSV
 
@@ -71,8 +79,10 @@ python -m pytest -q
 python -m streamlit run app.py
 ```
 
-The tests start their own local server. For the separate dashboard server with health checks, run `python serve_dashboard.py 8080` on a trusted network. It listens on all interfaces. See the [Power BI guide](powerbi/PowerBI_Data_Model_Guide.md) for reporting.
+The Python tests start their own local server. Run `node --test tests/returns.test.cjs` with Node 22 or later to check the browser calculations. For the separate dashboard server with health checks, run `python serve_dashboard.py 8080` on a trusted network. It listens on all interfaces. See the [Power BI guide](powerbi/PowerBI_Data_Model_Guide.md) for reporting.
 
 ## Help improve CPIP
 
-Try the walkthrough and [report where you got stuck](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/issues). Include the title, filter settings and expected result so someone else can reproduce it. See [contributing](CONTRIBUTING.md) and the [release notes](CHANGELOG.md).
+[Share a use case](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/issues/new?template=field-report.md) or [report a problem](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/issues/new?template=bug.md). Include the workflow and what happened. Use fictional data for reproductions and keep private files out of public issues.
+
+[Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Test runs](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/actions/workflows/tests.yml) · [MIT licence](LICENSE)

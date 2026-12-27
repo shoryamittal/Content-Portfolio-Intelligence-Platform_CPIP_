@@ -20,3 +20,34 @@ jobs:
       - run: python -m pytest -q
       - run: python scripts/build_demo.py
       - run: git diff --exit-code -- docs/CinePulse-Demo.html
+  calculator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/returns.test.cjs
+  release:
+    needs: [test, calculator]
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.head_commit.message == 'Release CPIP v2.5.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish the tested demo and CSV example
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v2.5.0 docs/CinePulse-Demo.html examples/titles.csv \
+            --target "$GITHUB_SHA" --title "CPIP 2.5.0 · Portfolio returns in your browser" \
+            --notes-file docs/releases/v2.5.0.md

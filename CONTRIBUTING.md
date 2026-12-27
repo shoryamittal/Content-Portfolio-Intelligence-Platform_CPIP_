@@ -2,6 +2,10 @@
 
 Start with the [demo](README.md#run-the-interactive-demo) and [open issues](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/issues). A small reproducible example is useful even without a patch.
 
+## Share an example
+
+If you used CPIP in an analysis, a lesson or an independent project, [write a short field report](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/issues/new?template=field-report.md). Mention what you tried and what happened. A public example is optional. Do not attach confidential datasets. Please use the [bug report](https://github.com/shoryamittal/Content-Portfolio-Intelligence-Platform_CPIP_/issues/new?template=bug.md) for a reproducible error.
+
 ## Report a problem
 
 Include the view, browser or Python version, relevant filters, exact steps, expected result and actual result. Use the bundled data or a minimal fictional example. Keep credentials and private records out of reports and screenshots.
