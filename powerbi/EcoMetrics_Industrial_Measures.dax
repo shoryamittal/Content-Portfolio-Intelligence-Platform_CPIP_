@@ -4,7 +4,7 @@
 // ==============================================================================
 // Relational Architecture:
 //   Fact Table: fact_facility_operations
-//   Dimensions: dim_facilities, dim_time, dim_alerts
+//   Dimensions: dim_facilities, dim_calendar, dim_time (optional time-of-day lookup)
 // ==============================================================================
 
 // ------------------------------------------------------------------------------
@@ -27,7 +27,7 @@ Water to Energy Ratio (WER L/kWh) =
 DIVIDE ( [Total Water Treated (Liters)], [Total Energy Consumed (kWh)], 0 )
 
 Facility Target Benchmark WER = 
-AVERAGE ( dim_facilities[target_kpi] )
+AVERAGE ( dim_facilities[target_efficiency_kpi] )
 
 WER Benchmark Variance % = 
 DIVIDE (
@@ -62,10 +62,10 @@ VAR NonCompliantRows =
         fact_facility_operations[outflow_quality_score] < 80.0
     )
 RETURN
-DIVIDE ( [Total Operations Records] - NonCompliantRows, [Total Operations Records], 1.0 )
+DIVIDE ( [Total Operations Records] - NonCompliantRows, [Total Operations Records] )
 
 // ------------------------------------------------------------------------------
-// 3. SUSTAINABILITY CONSERVATION & OPEX COST OPTIMIZATION
+// 3. ILLUSTRATIVE MODELLED SAVINGS (assumptions, not measured savings)
 // ------------------------------------------------------------------------------
 
 Freshwater Conserved (Liters) = 

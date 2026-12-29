@@ -7,7 +7,7 @@ Production-grade interactive executive application bridging two domains:
        and chemical dosing concentrations across global manufacturing facilities.
   2. "CineMetrics Mode" (Entertainment Media Intelligence Domain):
      - Media performance, Bayesian weighted ratings, genre capital efficiency,
-       and Year-over-Year revenue momentum.
+       and lifetime revenue by release cohort.
 
 Features:
   - Top-of-sidebar Domain Matrix toggle switch
@@ -184,7 +184,7 @@ if is_eco:
             label="WATER TREATED",
             value=f"{analytics['total_water_m3']:,.0f} m³",
             sub=f"{(analytics['total_water_liters'] / 1e6):.1f}M L Processed",
-            trend="+14.2% YoY",
+            trend="Illustrative sample",
             trend_type="positive",
             variant="cyan",
             fill_pct=85
@@ -216,8 +216,8 @@ if is_eco:
         render_metric_card(
             label="EFFLUENT QUALITY",
             value=f"{analytics['avg_outflow_quality']} / 100",
-            sub="Discharge Compliant",
-            trend="Grade A",
+            sub="Synthetic score",
+            trend="Not regulatory approval",
             trend_type="positive",
             variant="emerald",
             fill_pct=92
@@ -225,9 +225,9 @@ if is_eco:
 
     with kpi_col5:
         render_metric_card(
-            label="WATER CONSERVED",
+            label="MODELLED WATER SAVINGS",
             value=f"{analytics['water_saved_million_liters']:,.1f}M L",
-            sub="+28% vs Legacy Baseline",
+            sub="Modelled baseline",
             trend="Savings",
             trend_type="positive",
             variant="emerald",
@@ -239,7 +239,7 @@ if is_eco:
             label="OPEX OPTIMIZATION",
             value=f"${(analytics['financial_savings_usd'] / 1e3):,.1f}K",
             sub="Utility & Chemical Savings",
-            trend="Preserved",
+            trend="Illustrative estimate",
             trend_type="positive",
             variant="amber",
             fill_pct=78
@@ -252,8 +252,8 @@ else:
         render_metric_card(
             label="CATALOG REVENUE",
             value=f"${(analytics['total_revenue_usd'] / 1e9):.2f}B",
-            sub="SVOD (67%) + AVOD (33%)",
-            trend="+14.2% YoY",
+            sub="Illustrative lifetime revenue",
+            trend="Illustrative sample",
             trend_type="positive",
             variant="cyan",
             fill_pct=84
@@ -284,9 +284,9 @@ else:
     with kpi_col4:
         render_metric_card(
             label="PORTFOLIO ROI",
-            value=f"+{analytics['overall_roi_pct']}%",
+            value=f"{analytics['overall_roi_pct']:+.1f}%",
             sub="Capital Return Rate",
-            trend="Top Decile",
+            trend="Illustrative sample",
             trend_type="positive",
             variant="blue",
             fill_pct=88
@@ -531,7 +531,7 @@ with tab_viz:
 
         with r_col2:
             with st.container(key="panel_card_revenue"):
-                st.markdown("##### 🚀 Year-over-Year Revenue Trajectory ($ USD)")
+                st.markdown("##### 🚀 Lifetime Revenue by Release Cohort (illustrative)")
                 yoy_df = pd.DataFrame(analytics["yoy_revenue_velocity"])
                 fig_yoy = px.line(
                     yoy_df,

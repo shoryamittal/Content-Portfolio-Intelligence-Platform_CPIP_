@@ -37,7 +37,7 @@ If you downloaded the ZIP, extract it, open a terminal in the extracted folder a
 
 ## What the numbers mean
 
-The catalogue uses familiar titles with illustrative metrics. Alerts and projections are examples. The built-in assistant uses [local JavaScript rules](dashboard/copilot_engine.js). Fonts and poster images may load from external sites.
+The catalogue uses familiar titles with illustrative metrics. Alerts and projections are examples. Title and portfolio ROI use contribution profit divided by all-in investment (content cost including overhead, plus marketing). The title decisions are a transparent demo heuristic combining ROI and completion, not the full warehouse decision model. The built-in assistant uses [local JavaScript rules](dashboard/copilot_engine.js). Fonts and poster images may load from external sites.
 
 | Sample | What to use it for |
 | --- | --- |
@@ -79,7 +79,7 @@ python -m pytest -q
 python -m streamlit run app.py
 ```
 
-The Python tests start their own local server. Run `node --test tests/returns.test.cjs` with Node 22 or later to check the browser calculations. For the separate dashboard server with health checks, run `python serve_dashboard.py 8080` on a trusted network. It listens on all interfaces. See the [Power BI guide](powerbi/PowerBI_Data_Model_Guide.md) for reporting.
+The Python tests start their own local server. Run `node --test tests/returns.test.cjs` with Node 22 or later to check the browser calculations. For the separate dashboard server with health checks, run `python serve_dashboard.py 8080` on a trusted network. It listens on all interfaces. Export model tables with `python scripts/export_powerbi.py powerbi-export` and follow the [Power BI guide](powerbi/PowerBI_Data_Model_Guide.md) for exact joins and a reproducible title checksum. No Power BI Desktop workbook execution is claimed.
 
 ## Help improve CPIP
 

@@ -208,7 +208,7 @@
             <div class="sheet-head"><h2>Genre performance</h2><select aria-label="Rank genres by" id="rankBy"><option value="total_revenue">Revenue</option><option value="total_watch_hours">Watch hours</option></select></div>
             <div id="genres"></div>
           </article>
-          <article class="sheet"><div class="sheet-head"><h2>Portfolio decisions</h2></div><div id="mix"></div></article>
+          <article class="sheet"><div class="sheet-head"><h2>Illustrative decisions</h2></div><div id="mix"></div></article>
         </div>
         <article class="sheet"><div class="sheet-head"><h2>Top titles by revenue</h2><button class="text-link" id="viewAllMoviesBtn">Explore catalogue →</button></div>
         <div class="table-container"><table class="data-table"><thead><tr><th>Title</th><th>Genre</th><th>Watch hours</th><th>Revenue</th><th>ROI</th><th>Decision</th></tr></thead><tbody id="topTitlesBody"></tbody></table></div></article>
@@ -864,6 +864,7 @@
         <!-- Financial Breakdown -->
         <div class="modal-section">
           <h3>Streaming Economics & Capital Efficiency</h3>
+          <p class="modal-desc">Illustrative figures. Content cost includes production, licensing and other overhead; all-in investment adds marketing. ROI = contribution profit / investment.</p>
           <div class="modal-kpi-grid">
             <div class="modal-kpi">
               <span>Production Budget</span>
@@ -876,6 +877,14 @@
             <div class="modal-kpi">
               <span>Marketing Spend</span>
               <strong id="modalMarketing"></strong>
+            </div>
+            <div class="modal-kpi">
+              <span>Total Content Cost</span>
+              <strong id="modalContentCost"></strong>
+            </div>
+            <div class="modal-kpi">
+              <span>All-in Investment</span>
+              <strong id="modalInvestment"></strong>
             </div>
             <div class="modal-kpi">
               <span>Attributed Revenue</span>
@@ -1024,6 +1033,7 @@
   </dialog>
   <script src="returns.js"></script>
   <script src="copilot_engine.js"></script>
-  <script src="app.js"></script>
+  <script src="demo_metrics.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

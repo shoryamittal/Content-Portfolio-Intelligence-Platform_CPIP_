@@ -909,6 +909,8 @@ async function initDashboard() {
     STATE.catalog = FALLBACK_CATALOG;
   }
 
+  STATE.catalog = STATE.catalog.map(assessDemoTitle);
+
   // Set real count badge
   const badge = document.querySelector('#realCountBadge');
   if (badge) badge.textContent = String(STATE.catalog.length);
@@ -1141,7 +1143,7 @@ function renderOverview() {
   }
   document.querySelector('#mix').innerHTML=`<div class="wheel" style="background:conic-gradient(${stops.join(',')})"><div><b>${titles.length}</b>Titles</div></div><div class="mix-list">${rows.join('')}</div>`;
   document.querySelector('#topTitlesBody').innerHTML = titles.sort((a,b)=>b.total_revenue-a.total_revenue).slice(0,8).map(t=>
-    `<tr><td><button class="title-btn" onclick="openModal(${t.content_id})">${t.title}</button></td><td>${t.genre}</td><td>${formatNumber(t.total_watch_hours)}</td><td>${formatCurrency(t.total_revenue)}</td><td>${(t.content_roi*100).toFixed(0)}%</td><td><span class="decision-chip" style="--dot:${decisions[t.decision][1]}">${decisions[t.decision][0]}</span></td></tr>`).join('');
+    `<tr><td><button class="title-btn" onclick="openModal(${t.content_id})">${t.title}</button></td><td>${t.genre}</td><td>${formatNumber(t.total_watch_hours)}</td><td>${formatCurrency(t.total_revenue)}</td><td>${formatRoi(t.content_roi, 0)}</td><td><span class="decision-chip" style="--dot:${decisions[t.decision][1]}">${decisions[t.decision][0]}</span></td></tr>`).join('');
 }
 
 // VIEW 2: REAL MOVIE EXPLORER
@@ -1156,7 +1158,7 @@ function renderSpotlight() {
   document.querySelector('#spotDuration').textContent = `${top.duration_minutes} min`;
   document.querySelector('#spotImdb').textContent = top.imdb_rating;
   document.querySelector('#spotDesc').textContent = top.synopsis;
-  document.querySelector('#spotRoi').textContent = `${(top.content_roi * 100).toFixed(1)}%`;
+  document.querySelector('#spotRoi').textContent = `${formatRoi(top.content_roi)}`;
   document.querySelector('#spotViews').textContent = formatNumber(top.total_views);
 
   const decision = document.querySelector('#spotDecision');
@@ -1270,7 +1272,7 @@ function renderMovieCards() {
           </div>
           <div class="movie-metric">
             <span>PORTFOLIO ROI</span>
-            <strong style="color: ${isLightTheme() ? '#059669' : '#34d399'}; font-weight: 700;">${(m.content_roi * 100).toFixed(0)}%</strong>
+            <strong style="color: ${isLightTheme() ? '#059669' : '#34d399'}; font-weight: 700;">${formatRoi(m.content_roi, 0)}</strong>
           </div>
         </div>
       </div>
@@ -1332,7 +1334,7 @@ function renderArenaBattle() {
       <div class="contender-stats">
         <div class="stat-metric-row">
           <span class="metric-label">Content ROI</span>
-          <span class="metric-val text-emerald">+${(contenderA.content_roi * 100).toFixed(1)}%</span>
+          <span class="metric-val text-emerald">${formatRoi(contenderA.content_roi)}</span>
         </div>
         <div class="stat-metric-row">
           <span class="metric-label">Attributed Revenue</span>
@@ -1378,7 +1380,7 @@ function renderArenaBattle() {
       <div class="contender-stats">
         <div class="stat-metric-row">
           <span class="metric-label">Content ROI</span>
-          <span class="metric-val text-emerald">+${(contenderB.content_roi * 100).toFixed(1)}%</span>
+          <span class="metric-val text-emerald">${formatRoi(contenderB.content_roi)}</span>
         </div>
         <div class="stat-metric-row">
           <span class="metric-label">Attributed Revenue</span>
@@ -1428,7 +1430,7 @@ function renderArenaBattle() {
         <h4>Executive Programming Verdict: ${winnerRoi.title} Superior Capital Yield</h4>
       </div>
       <div class="arena-verdict-body">
-        <p><strong>Financial & Retention Takeaway:</strong> <strong>${winnerRoi.title}</strong> delivers higher return on invested capital (+${(winnerRoi.content_roi * 100).toFixed(1)}% ROI), whereas <strong>${winnerHours.title}</strong> drives greater platform aggregate volume (${formatNumber(winnerHours.total_watch_hours)} watch hours). In terms of subscriber retention stability, <strong>${winnerChurn.title}</strong> commands the superior churn defense index (${winnerChurn.churn_defense_score || 90}/100).</p>
+        <p><strong>Financial & Retention Takeaway:</strong> <strong>${winnerRoi.title}</strong> delivers higher return on invested capital (${formatRoi(winnerRoi.content_roi)} ROI), whereas <strong>${winnerHours.title}</strong> drives greater platform aggregate volume (${formatNumber(winnerHours.total_watch_hours)} watch hours). In terms of subscriber retention stability, <strong>${winnerChurn.title}</strong> commands the superior churn defense index (${winnerChurn.churn_defense_score || 90}/100).</p>
         <p style="margin-top: 8px;"><strong>Executive Action:</strong> Maintain prime merchandising real estate for <em>${contenderA.title}</em> in ad-supported cohorts, while leveraging <em>${contenderB.title}</em> as an evergreen bridge title for binge-churn defense.</p>
       </div>
     `;
@@ -2306,10 +2308,12 @@ function openModal(contentId) {
 
   document.querySelector('#modalBudget').textContent = formatCurrency(movie.production_budget, false);
   document.querySelector('#modalLicensing').textContent = formatCurrency(movie.licensing_cost, false);
-  document.querySelector('#modalMarketing').textContent = formatCurrency(movie.marketing_spend || 45000000, false);
+  document.querySelector('#modalContentCost').textContent = formatCurrency(movie.total_content_cost, false);
+  document.querySelector('#modalInvestment').textContent = formatCurrency(movie.total_investment, false);
+  document.querySelector('#modalMarketing').textContent = formatCurrency(movie.marketing_spend, false);
   document.querySelector('#modalRevenue').textContent = formatCurrency(movie.total_revenue, false);
   document.querySelector('#modalProfit').textContent = formatCurrency(movie.contribution_profit, false);
-  document.querySelector('#modalRoi').textContent = `${(movie.content_roi * 100).toFixed(1)}%`;
+  document.querySelector('#modalRoi').textContent = `${formatRoi(movie.content_roi)}`;
 
   document.querySelector('#modalViews').textContent = formatNumber(movie.total_views);
   document.querySelector('#modalHours').textContent = `${formatNumber(movie.total_watch_hours)} hrs`;
@@ -2522,7 +2526,7 @@ function renderTalentIntelligence() {
             </div>
           </div>
         </td>
-        <td style="font-weight:700; color:var(--emerald);">+${((m.content_roi || 0) * 100).toFixed(1)}%</td>
+        <td style="font-weight:700; color:var(--emerald);">${formatRoi(m.content_roi)}</td>
         <td style="color:var(--violet); font-weight:600;">+${formatNumber(m.subUplift)}</td>
         <td>${m.average_completion_rate || 80}%</td>
         <td style="font-size:12px;">${rec}</td>
