@@ -179,7 +179,7 @@ class TestDataModeler:
 
         # Verify profit and ROI mathematics: profit = revenue - costs
         first_row = fact_df.iloc[0]
-        costs = first_row["production_budget"] + first_row["licensing_cost"] + first_row["marketing_spend"]
+        costs = first_row["total_content_cost"] + first_row["marketing_spend"]
         expected_profit = first_row["total_revenue"] - costs
         assert first_row["contribution_profit"] == expected_profit
 

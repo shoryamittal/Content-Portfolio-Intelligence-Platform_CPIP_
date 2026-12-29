@@ -10,7 +10,7 @@ Enterprise analytics layer providing dual-domain operational intelligence:
   2. CineMetrics Media Entertainment Analytics:
      - Bayesian Weighted Ratings (IMDb benchmark formula)
      - Genre ROI percentages & capital allocation yield
-     - Year-over-Year (YoY) revenue velocity & momentum
+     - lifetime revenue by title release cohort
   3. Mandatory Data Quality & Integrity Profiler:
      - Missing data rate, outlier rate, schema drift status
      - Weighted Data Quality Index (DQI Score: 0-100%) and letter grade
@@ -245,7 +245,7 @@ class ExecutiveAnalyticsEngine:
             )
         
         recommendations.append(
-            f"**Volumetric Sustainability Impact:** Automated treatment pipeline preserved **{water_saved_million_liters:,.2f} Million Liters** of freshwater ({water_saved_m3:,.1f} m³), delivering **${total_financial_opportunity:,.2f}** in verified net operational savings."
+            f"**Volumetric Sustainability Impact:** The synthetic baseline model estimates **{water_saved_million_liters:,.2f} Million Liters** of freshwater savings ({water_saved_m3:,.1f} m³), with **${total_financial_opportunity:,.2f}** in illustrative cost savings. No plant savings were measured."
         )
 
         return {
@@ -276,15 +276,16 @@ class ExecutiveAnalyticsEngine:
 
     def analyze_movie_performance(self, fact_df: pd.DataFrame, dim_movies: pd.DataFrame, dim_genres: pd.DataFrame) -> Dict[str, Any]:
         """
-        Computes Bayesian weighted ratings, genre ROI percentages, and Year-over-Year
-        revenue velocity.
+        Computes Bayesian weighted ratings, genre ROI percentages, and lifetime
+        revenue by release cohort.
         """
         logger.info("Executing CineMetrics media performance analytics...")
 
         total_revenue = float(fact_df["total_revenue"].sum())
         total_budget = float(fact_df["production_budget"].sum())
         total_profit = float(fact_df["contribution_profit"].sum())
-        avg_roi = float(fact_df["content_roi"].mean())
+        total_investment = float(fact_df["total_investment"].sum())
+        portfolio_roi = total_profit / total_investment if total_investment else float("nan")
         total_hours = float(fact_df["total_watch_hours"].sum())
 
         # 1. Bayesian Weighted Rating (IMDb Formula)
@@ -315,10 +316,8 @@ class ExecutiveAnalyticsEngine:
             })
         genre_summary.sort(key=lambda x: x["avg_roi_pct"], reverse=True)
 
-        # 3. Year-over-Year (YoY) Revenue Velocity
+        # 3. Lifetime Revenue by Release Cohort (not calendar-year revenue)
         yoy_df = merged.groupby("release_year")["total_revenue"].sum().reset_index().sort_values("release_year")
-        yoy_df["prior_revenue"] = yoy_df["total_revenue"].shift(1)
-        yoy_df["yoy_growth_pct"] = ((yoy_df["total_revenue"] - yoy_df["prior_revenue"]) / (yoy_df["prior_revenue"] + 1e-4) * 100).round(1)
         yoy_list = yoy_df.to_dict(orient="records")
 
         # Natural Language Recommendations
@@ -329,10 +328,10 @@ class ExecutiveAnalyticsEngine:
         )
         if not top_rated.empty:
             recommendations.append(
-                f"**Bayesian Rating Anchor:** Title *'{top_rated.iloc[0]['title']}'* leads global audience affinity with a **{top_rated.iloc[0]['weighted_rating']}/10** weighted score across {int(top_rated.iloc[0]['votes']):,} verified voting accounts."
+                f"**Bayesian Rating Anchor:** Title *'{top_rated.iloc[0]['title']}'* leads global audience affinity with a **{top_rated.iloc[0]['weighted_rating']}/10** weighted score across {int(top_rated.iloc[0]['votes']):,} simulated vote counts."
             )
         recommendations.append(
-            f"**Portfolio Health:** Total catalog generated **${total_revenue / 1e9:.2f}B** in revenue against **${total_budget / 1e9:.2f}B** production budget (+{avg_roi * 100:.1f}% average title ROI)."
+            f"**Portfolio Health:** The illustrative catalogue has **{total_revenue / 1e9:.2f}B** in revenue against **{total_investment / 1e9:.2f}B** in all-in investment ({portfolio_roi * 100:+.1f}% portfolio ROI)."
         )
 
         return {
@@ -340,7 +339,7 @@ class ExecutiveAnalyticsEngine:
             "total_revenue_usd": total_revenue,
             "total_budget_usd": total_budget,
             "total_profit_usd": total_profit,
-            "overall_roi_pct": round(avg_roi * 100, 1),
+            "overall_roi_pct": round(portfolio_roi * 100, 1),
             "total_watch_hours": total_hours,
             "top_weighted_titles": top_rated[["title", "imdb_rating", "weighted_rating", "content_roi"]].to_dict(orient="records"),
             "genre_performance": genre_summary,
@@ -397,15 +396,15 @@ class ExecutiveAnalyticsEngine:
             md_lines.append(f"| **Water-to-Energy Ratio (WER)** | **{analytics_results['overall_wer_ratio']} L/kWh** | Key sustainability productivity benchmark |")
             md_lines.append(f"| **Average Effluent Quality** | **{analytics_results['avg_outflow_quality']} / 100** | Compliance score across active outfalls |")
             md_lines.append(f"| **Operational Anomalies** | **{analytics_results['total_anomalies']:,} events** ({analytics_results['anomaly_rate_pct']}%) | Excursions tagged and quarantined |")
-            md_lines.append(f"| **Freshwater Volumetric Savings** | **{analytics_results['water_saved_million_liters']:,} Million Liters** | Achieved via automated closed-loop treatment |")
-            md_lines.append(f"| **Projected Cost Optimization** | **${analytics_results['financial_savings_usd']:,.2f} USD** | Annualized utility & chemical waste savings |")
+            md_lines.append(f"| **Freshwater Volumetric Savings** | **{analytics_results['water_saved_million_liters']:,} Million Liters** | Modeled baseline, not observed conservation |")
+            md_lines.append(f"| **Projected Cost Optimization** | **${analytics_results['financial_savings_usd']:,.2f} USD** | Illustrative utility and chemical assumptions |")
         else:
             md_lines.append(f"| Strategic Metric | Value | Enterprise Significance |")
             md_lines.append(f"| :--- | :--- | :--- |")
             md_lines.append(f"| **Total Catalog Revenue** | **${analytics_results['total_revenue_usd'] / 1e9:.2f}B** | Global SVOD + AVOD lifetime gross |")
             md_lines.append(f"| **Total Production Capital** | **${analytics_results['total_budget_usd'] / 1e9:.2f}B** | Original production & licensing costs |")
             md_lines.append(f"| **Net Contribution Profit** | **${analytics_results['total_profit_usd'] / 1e9:.2f}B** | Net operational streaming margin |")
-            md_lines.append(f"| **Average Portfolio ROI** | **+{analytics_results['overall_roi_pct']}%** | Top decile capital return efficiency |")
+            md_lines.append(f"| **Investment-weighted portfolio ROI** | **+{analytics_results['overall_roi_pct']}%** | Illustrative catalogue, not observed return |")
             md_lines.append(f"| **Total Catalog Watch Hours** | **{analytics_results['total_watch_hours'] / 1e6:,.1f}M hrs** | Cumulative global platform engagement |")
         
         md_lines.append("\n---\n")

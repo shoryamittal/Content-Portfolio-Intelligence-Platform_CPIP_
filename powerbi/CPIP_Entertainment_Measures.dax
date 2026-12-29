@@ -4,7 +4,7 @@
 // ==============================================================================
 // Relational Architecture:
 //   Fact Table: fact_movie_performance
-//   Dimensions: dim_movies, dim_genres, dim_creatives, dim_time
+//   Dimensions: dim_movies, dim_genres, dim_creatives
 // ==============================================================================
 
 // ------------------------------------------------------------------------------
@@ -24,7 +24,7 @@ Total Licensing Overhead =
 SUM ( fact_movie_performance[licensing_cost] )
 
 Total Capital Deployed = 
-[Total Production Budget] + [Total Marketing Spend] + [Total Licensing Overhead]
+SUM ( fact_movie_performance[total_investment] )
 
 Net Contribution Profit = 
 [Total Gross Revenue] - [Total Capital Deployed]
@@ -33,13 +33,16 @@ Contribution Margin % =
 DIVIDE ( [Net Contribution Profit], [Total Gross Revenue], 0 )
 
 Portfolio Content ROI = 
-DIVIDE ( [Net Contribution Profit], [Total Capital Deployed], 0 )
-
-SVOD Subscription Revenue = 
-[Total Gross Revenue] * 0.67
+DIVIDE ( [Net Contribution Profit], [Total Capital Deployed] )
 
 AVOD Ad Tier Revenue = 
-[Total Gross Revenue] * 0.33
+SUM ( fact_movie_performance[ad_revenue] )
+
+Other Revenue (Not Attributed) =
+[Total Gross Revenue] - [AVOD Ad Tier Revenue]
+
+Other Content Cost =
+SUM ( fact_movie_performance[other_content_cost] )
 
 // ------------------------------------------------------------------------------
 // 2. AUDIENCE ENGAGEMENT & STREAMING UNIT ECONOMICS
@@ -55,7 +58,7 @@ Capital Cost per Watch Hour =
 DIVIDE ( [Total Capital Deployed], [Total Watch Hours], 0 )
 
 Average Completion Rate = 
-AVERAGE ( fact_movie_performance[average_completion_rate] )
+AVERAGE ( fact_movie_performance[completion_rate] )
 
 Average Rewatch Rate = 
 AVERAGE ( fact_movie_performance[average_rewatch_rate] )
@@ -87,31 +90,21 @@ AVERAGE ( fact_movie_performance[post_finale_vulnerability] )
 Average Ad Yield CPM = 
 AVERAGE ( fact_movie_performance[ad_yield_cpm] )
 
-Greenlight Capital Recommendation = 
+Demo Title Decision =
 SWITCH (
     TRUE (),
-    [Portfolio Content ROI] >= 1.50, "EXPAND FRANCHISE (Top Decile)",
-    [Portfolio Content ROI] >= 0.50, "RENEW (Stable Return)",
-    [Portfolio Content ROI] >= 0.00, "MONITOR (Break-Even)",
-    "COST REVIEW / EXIT"
+    NOT HASONEVALUE ( fact_movie_performance[content_id] ), "SELECT A TITLE",
+    ISBLANK ( [Portfolio Content ROI] ), "MONITOR",
+    [Portfolio Content ROI] >= 1.50 && [Average Completion Rate] >= 70, "EXPAND",
+    [Portfolio Content ROI] >= 0.50 && [Average Completion Rate] >= 70, "RENEW",
+    [Portfolio Content ROI] < 0 && [Average Completion Rate] < 50, "EXIT_OR_RENEGOTIATE",
+    [Portfolio Content ROI] < 0, "COST_REVIEW",
+    "MONITOR"
 )
 
 // ------------------------------------------------------------------------------
-// 4. TIME INTELLIGENCE & VELOCITY FORECASTING
-// ------------------------------------------------------------------------------
-
-Revenue Prior Year = 
-CALCULATE (
-    [Total Gross Revenue],
-    DATEADD ( dim_time[date], -1, YEAR )
-)
-
-YoY Revenue Growth % = 
-DIVIDE (
-    [Total Gross Revenue] - [Revenue Prior Year],
-    [Revenue Prior Year],
-    0
-)
-
+// 4. INVESTMENT THRESHOLD
+// The title snapshot has no dated revenue facts, so calendar-year revenue growth
+// is not a valid measure here. Slice lifetime revenue by dim_movies[release_year].
 Hurdle Target Variance = 
 [Portfolio Content ROI] - 1.50

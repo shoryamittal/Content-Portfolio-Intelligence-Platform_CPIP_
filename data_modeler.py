@@ -220,6 +220,9 @@ class DataModeler:
         dim_time["shift_name"] = [s[1] for s in shifts]
         dim_time["is_weekend"] = df["Timestamp"].dt.dayofweek.isin([5, 6])
         dim_time = dim_time.drop_duplicates(subset=["date_key"]).reset_index(drop=True)
+        dim_calendar = pd.DataFrame({"date": pd.date_range(
+            df["Timestamp"].min().normalize(), df["Timestamp"].max().normalize(), freq="D"
+        )})
 
         # 2. Dimension: dim_facilities
         fac_records = []
@@ -244,6 +247,7 @@ class DataModeler:
         fact_operations["facility_id"] = df["Facility_ID"]
         fact_operations["date_key"] = df["Timestamp"].dt.strftime("%Y%m%d%H%M").astype(int)
         fact_operations["timestamp"] = df["Timestamp"]
+        fact_operations["date"] = df["Timestamp"].dt.normalize()
         fact_operations["shift_id"] = [s[0] for s in shifts]
         fact_operations["water_volume_liters"] = df["Water_Volume_Liters"].round(2)
         fact_operations["energy_consumption_kwh"] = df["Energy_Consumption_kWh"].round(2)
@@ -264,6 +268,7 @@ class DataModeler:
             "dimension_tables": {
                 "dim_facilities": dim_facilities,
                 "dim_time": dim_time,
+                "dim_calendar": dim_calendar,
                 "dim_alerts": dim_alerts
             },
             "audit_trail": self.audit_trail,
@@ -308,9 +313,24 @@ class DataModeler:
         df["total_views"] = pd.to_numeric(df.get("total_views", 1000000), errors="coerce").fillna(1000000)
 
         # Derived profit & ROI
-        total_costs = df["production_budget"] + df["licensing_cost"] + df["marketing_spend"]
-        df["calculated_profit"] = df["total_revenue"] - total_costs
-        df["calculated_roi"] = (df["calculated_profit"] / (total_costs + 1.0)).round(4)
+        # The catalogue includes other content overhead in total_content_cost.
+        # Use the same all-in investment denominator as the SQL scorecard.
+        component_costs = df["production_budget"] + df["licensing_cost"]
+        df["total_content_cost"] = pd.to_numeric(
+            df.get("total_content_cost", component_costs), errors="coerce"
+        ).fillna(component_costs)
+        df["total_investment"] = df["total_content_cost"] + df["marketing_spend"]
+        df["calculated_profit"] = df["total_revenue"] - df["total_investment"]
+        df["calculated_roi"] = df["calculated_profit"] / df["total_investment"].replace(0, np.nan)
+        completion = df.get("average_completion_rate", pd.Series(np.nan, index=df.index))
+        roi = df["calculated_roi"]
+        df["demo_decision"] = np.select(
+            [(roi >= 1.5) & (completion >= 70), (roi >= 0.5) & (completion >= 70),
+             (roi < 0) & (completion < 50), roi < 0],
+            ["EXPAND", "RENEW", "EXIT_OR_RENEGOTIATE", "COST_REVIEW"],
+            default="MONITOR"
+        )
+        genre_ids = {genre: index for index, genre in enumerate(df["genre"].unique(), start=1)}
 
         # ---------------------------------------------------------------------
         # STAR SCHEMA GENERATION
@@ -319,9 +339,13 @@ class DataModeler:
         fact_movies = pd.DataFrame({
             "content_id": df["content_id"],
             "title": df["title"],
+            "genre_id": df["genre"].map(genre_ids),
             "production_budget": df["production_budget"],
             "licensing_cost": df["licensing_cost"],
             "marketing_spend": df["marketing_spend"],
+            "total_content_cost": df["total_content_cost"],
+            "other_content_cost": df["total_content_cost"] - component_costs,
+            "total_investment": df["total_investment"],
             "total_revenue": df["total_revenue"],
             "ad_revenue": df.get("ad_revenue", df["total_revenue"] * 0.35),
             "contribution_profit": df["calculated_profit"],
@@ -330,8 +354,12 @@ class DataModeler:
             "runtime_minutes": df["duration_minutes"],
             "imdb_rating": df["imdb_rating"],
             "total_watch_hours": df.get("total_watch_hours", df["total_views"] * 2.2),
-            "completion_rate": df.get("average_completion_rate", 82.5),
-            "decision": df.get("decision", "MONITOR")
+            "completion_rate": df.get("average_completion_rate", np.nan),
+            "average_rewatch_rate": df.get("average_rewatch_rate", np.nan),
+            "churn_defense_score": df.get("churn_defense_score", np.nan),
+            "post_finale_vulnerability": df.get("post_finale_vulnerability", np.nan),
+            "ad_yield_cpm": df.get("ad_yield_cpm", np.nan),
+            "decision": df["demo_decision"]
         })
 
         # 2. Dimension: dim_movies

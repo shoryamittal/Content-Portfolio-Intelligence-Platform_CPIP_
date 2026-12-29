@@ -95,15 +95,17 @@ for i, item in enumerate(titles, 1):
             
     ad_rev = total_rev * random.uniform(0.3, 0.4)
     contrib = total_rev - total_cost - marketing
-    roi = contrib / total_cost if total_cost > 0 else 0
-    
-    decisions = ["EXPAND", "RENEW", "MONITOR", "COST_REVIEW", "EXIT_OR_RENEGOTIATE"]
-    if roi < 0:
-        dec = "EXIT_OR_RENEGOTIATE"
-    elif roi > 1.5:
-        dec = random.choice(["EXPAND", "RENEW"])
+    investment = total_cost + marketing
+    roi = contrib / investment if investment > 0 else None
+    completion = round(random.uniform(60, 95), 1)
+    if roi is not None and roi >= 1.5 and completion >= 70:
+        dec = "EXPAND"
+    elif roi is not None and roi >= 0.5 and completion >= 70:
+        dec = "RENEW"
+    elif roi is not None and roi < 0:
+        dec = "EXIT_OR_RENEGOTIATE" if completion < 50 else "COST_REVIEW"
     else:
-        dec = random.choice(["MONITOR", "COST_REVIEW"])
+        dec = "MONITOR"
 
     expiry = (datetime.now() + timedelta(days=random.randint(180, 540))).strftime("%Y-%m-%d")
     
@@ -126,10 +128,11 @@ for i, item in enumerate(titles, 1):
         "ad_revenue": ad_rev,
         "total_watch_hours": random.randint(10, 500) * 1000000,
         "total_views": random.randint(5, 250) * 1000000,
-        "average_completion_rate": round(random.uniform(60, 95), 1),
+        "average_completion_rate": completion,
         "average_rewatch_rate": round(random.uniform(10, 50), 1),
         "contribution_profit": contrib,
-        "content_roi": round(roi, 2),
+        "total_investment": investment,
+        "content_roi": roi,
         "decision": dec,
         "director": t_dir,
         "cast": f"Famous Actor {i}A, Famous Actor {i}B, Famous Actor {i}C",
@@ -137,7 +140,7 @@ for i, item in enumerate(titles, 1):
         "tags": [t_genre.lower(), "must-watch", "trending"],
         "poster_url": get_poster_url(),
         "poster_color": random.choice(colors),
-        "ai_recommendation": f"Title shows strong performance in {t_lang} markets. Consider targeted campaigns.",
+        "ai_recommendation": f"Illustrative rule: {roi * 100:.1f}% all-in ROI and {completion}% completion. Scenario: {dec.lower().replace(chr(95), chr(32))}.",
         "churn_defense_score": random.randint(60, 99),
         "post_finale_vulnerability": random.randint(10, 60) if t_type == "Series" else random.randint(5, 20),
         "ad_yield_cpm": random.randint(15, 50),

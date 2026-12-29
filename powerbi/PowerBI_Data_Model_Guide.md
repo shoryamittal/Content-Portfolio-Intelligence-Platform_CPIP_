@@ -1,74 +1,59 @@
-# 📊 Enterprise Power BI Blueprint & Semantic Model Guide
-> **System Architecture:** Dual-Domain Star Schema Relational Analytics  
-> **Compatibility:** Microsoft Power BI Desktop (May 2024+), Power BI Service, Fabric Lakehouse  
-> **Direct Integration:** PostgreSQL Warehouse / Parquet / Processed CSV Pipeline
+# Power BI: reproducible model import
 
----
+This guide uses the **50-title illustrative catalogue** and **6,000 synthetic factory observations** in this repository. Neither is observed business performance. The separately generated 50,000-row OTT scorecard has its own schema and measures; see [OTT blueprint](README.md). Do not combine unrelated datasets as if their IDs refer to the same titles.
 
-## 1. 🌟 Star Schema Semantic Relational Architecture
+## 1. Export then import
 
-The system is architected as an enterprise dimensional model adhering to Ralph Kimball principles:
+From the repository root, install the Python requirements and run:
 
-```mermaid
-erDiagram
-    dim_movies ||--o{ fact_movie_performance : "content_id"
-    dim_genres ||--o{ fact_movie_performance : "genre_id"
-    dim_creatives ||--o{ fact_movie_performance : "director_id"
-    dim_time ||--o{ fact_movie_performance : "release_date"
-
-    dim_facilities ||--o{ fact_facility_operations : "facility_id"
-    dim_time ||--o{ fact_facility_operations : "timestamp"
-    dim_alerts ||--o{ fact_facility_operations : "alert_id"
+```sh
+python scripts/export_powerbi.py powerbi-export
 ```
 
-### Table Relationships & Cardinality:
-- **`dim_movies` (1) ➔ `fact_movie_performance` (∞)**: Join on `content_id` (Cross-filter: Single / Both)
-- **`dim_genres` (1) ➔ `fact_movie_performance` (∞)**: Join on `genre_id` (Cross-filter: Single)
-- **`dim_facilities` (1) ➔ `fact_facility_operations` (∞)**: Join on `facility_id` (Cross-filter: Single)
-- **`dim_time` (1) ➔ `fact_facility_operations` (∞)**: Join on `date_key` (Marked as Official Date Table)
+The command writes the current modeled fact and dimension tables as CSVs into `powerbi-export/cinemetrics/` and `powerbi-export/ecometrics/`. Use **Get Data → Text/CSV** in Power BI Desktop to load one domain at a time. Keep the table names identical to the file names. Use whole numbers for identifiers, date (without time) for the daily dates, date/time for timestamps, decimal numbers for financials and telemetry, and Boolean for `is_anomaly`.
 
----
+## 2. Relationship contract
 
-## 2. 📑 Recommended 4-Page Power BI Report Blueprint
+Create single-direction relationships from the listed lookup tables to the fact. Do not join tables using names or nonexistent keys.
 
-### Page 1: Executive KPI Command Center & Target Gauges
-- **Header**: Domain Matrix Banner with Data Quality Index (DQI) badge (99.7% A+ Pristine).
-- **KPI Gauge Cards**:
-  - Media: Portfolio ROI % vs 150% Hurdle Rate | Gross Contribution Margin % | Platform Watch Hours.
-  - Industrial: Water-to-Energy Ratio (WER) vs Target KPI | Discharge Quality Score | Volumetric Savings.
-- **Top Slicers**: Domain Switcher, Timeframe Range Slider, Sector / Genre Dropdown, Decision Category.
+| Domain | Lookup | Fact | Key | Cardinality |
+|---|---|---|---|---|
+| CineMetrics | dim_movies | fact_movie_performance | content_id | one-to-one at the single-title snapshot grain |
+| CineMetrics | dim_genres | fact_movie_performance | genre_id | one-to-many |
+| CineMetrics | dim_creatives | fact_movie_performance | content_id | one-to-one at the single-title snapshot grain |
+| EcoMetrics | dim_facilities | fact_facility_operations | facility_id | one-to-many |
+| EcoMetrics | dim_calendar | fact_facility_operations | date | one-to-many |
+| EcoMetrics (optional time/shift slicer) | dim_time | fact_facility_operations | date_key | one-to-many (minute grain) |
 
-### Page 2: Financial & Operational Waterfall Reconciliation Bridge
-- **Visual**: Native Power BI Waterfall Chart (`Waterfall visual`).
-  - **CineMetrics Bridge**: `[Total Gross Revenue]` ➔ `-[Total Production Budget]` ➔ `-[Total Marketing Spend]` ➔ `-[Total Licensing Overhead]` ➔ `=[Net Contribution Profit]`.
-  - **EcoMetrics Bridge**: `[Total Water Treated m³]` ➔ `-[Evaporative Loss m³]` ➔ `-[Blowdown Sludge m³]` ➔ `+[Closed-Loop Recycled m³]` ➔ `=[Net Compliant Effluent m³]`.
-- **Significance**: Delivers complete variance reconciliation from top-line inflow to bottom-line margin.
+Power BI may configure one-to-one relationships with bidirectional filters; keep unrelated dimensions unconnected. `dim_alerts` is a threshold reference table only: the fact can have multiple simultaneous anomaly tags and no `alert_id` foreign key. Use `anomaly_category` or `is_anomaly` from the fact instead.
 
-### Page 3: Decomposition Tree (Root-Cause Driver Analysis)
-- **Visual**: Native Power BI Decomposition Tree (`Decomposition Tree visual`).
-  - **Analyze**: `[Total Gross Revenue]` or `[Total Water Treated (Liters)]`.
-  - **Explain By**:
-    - Media: `dim_genres[genre_name]` ➔ `dim_movies[content_type]` ➔ `fact_movie_performance[decision]` ➔ `dim_movies[title]`.
-    - Industrial: `dim_facilities[industry_type]` ➔ `dim_facilities[facility_name]` ➔ `fact_facility_operations[shift_id]` ➔ `fact_facility_operations[anomaly_category]`.
-- **Capability**: Enables C-suite executives to perform AI-driven drilldowns to identify highest-performing assets or root causes of sensor breaches.
+Only **dim_calendar[date]** is a unique, contiguous daily date column suitable for marking as the industrial date table. `dim_time[date]` repeats for intraday observations. The media dataset is a lifetime title snapshot: release year is a cohort filter, not the date on which revenue was received. It cannot answer prior-calendar-year revenue questions.
 
-### Page 4: Interactive Matrix Grid & In-Cell Conditional Formatting
-- **Visual**: Matrix Visual with In-Cell Data Bars & SVG Sparklines.
-  - Media: Title Ranking Matrix with conditional ROI badges (Green: >150%, Yellow: 0-150%, Red: <0%).
-  - Industrial: Facility Operations Matrix with Water-Energy Efficiency variance and Active Excursion counts.
+## 3. DAX and reconciled visuals
 
----
+Create the measures in [CPIP_Entertainment_Measures.dax](CPIP_Entertainment_Measures.dax) on the media fact and [EcoMetrics_Industrial_Measures.dax](EcoMetrics_Industrial_Measures.dax) on the industrial fact. Import the measures one by one; format the ROI, margin and compliance fractions as percentages. Completion and rewatch are already stored as 0–100 percentages; do not multiply them by 100 again.
 
-## 3. ⚙️ Step-by-Step Power BI Desktop Import Guide
+- Media: use total revenue, total investment and portfolio ROI. Investment = **total content cost + marketing**. Content cost includes production budget, licensing and other content overhead. Contribution profit = revenue − investment. Portfolio ROI = sum of profits divided by sum of investments, not mean title ROI.
+- Industrial: use water treated, energy used, water/energy ratio, and anomaly excursion rate. The savings formulas apply fixed illustrative assumptions; they are not audited conservation values or actual savings. A compliance percentage is a model threshold statistic, not certification.
+- Use title, release cohort, genre, facility, daily date (industrial only), or shift slicers. The title-level browser decision heuristic is illustrative and does not reproduce the full warehouse decision engine.
 
-1. **Launch Power BI Desktop** ➔ Select **Get Data** ➔ **Folder / CSV / PostgreSQL**.
-2. **Point to Data Pipeline Directory**:
-   - Media: Ingest `data/analytics/content_performance_scorecard.csv`.
-   - Industrial: Ingest `industrial_raw_factory_logs.csv` (or modeled Star Schema tables).
-3. **Open Power Query (Transform Data)**:
-   - Verify data types: Timestamps (`DateTime`), IDs (`Int64` / `Text`), Financials (`Fixed Decimal Number $`).
-4. **Load & Establish Star Schema Relationships** in Model View.
-5. **Import DAX Measures**:
-   - Right-click table ➔ **New Measure** ➔ Paste formulas from:
-     - [`powerbi/CPIP_Entertainment_Measures.dax`](./CPIP_Entertainment_Measures.dax)
-     - [`powerbi/EcoMetrics_Industrial_Measures.dax`](./EcoMetrics_Industrial_Measures.dax)
+## 4. Reviewer checksum: one title
+
+Filter the imported media model to Inception (content ID 1 in the supplied catalogue).
+
+| Measure | Expected sample result |
+|---|---:|
+| Total Gross Revenue | ₹196,130,429.63 |
+| Total Production Budget | ₹53,000,000 |
+| Total Licensing Overhead | ₹40,000,000 |
+| Other Content Cost | ₹8,000,000 |
+| Total Marketing Spend | ₹143,000,000 |
+| Total Capital Deployed | ₹244,000,000 |
+| Net Contribution Profit | −₹47,869,570.37 |
+| Portfolio Content ROI | −19.62% |
+
+The amounts use the illustrative dashboard's INR display convention, not actual title revenue. In the browser, open Inception to see the same total investment and ROI.
+
+## 5. Validation and limits
+
+Run `python -m pytest tests/test_powerbi_contract.py`. It verifies the export columns referenced by DAX, relationship keys, daily calendar grain, and the sample financial arithmetic. This does not execute or render Power BI Desktop. Import and check the measures above before sharing a workbook with a reviewer; no tested PBIX is included.
